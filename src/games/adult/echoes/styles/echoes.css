@@ -1,0 +1,216 @@
+/* ==========================================================================
+   ECHOES: THE MEMORY HEIST — STYLESHEET
+   Cyber-Noir Detective Aesthetic & Cinematic Glassmorphic Interface
+   ========================================================================== */
+
+.echoes-container {
+  --echoes-cyan: #00E5FF;
+  --echoes-blue: #398BFF;
+  --echoes-violet: #9D4EDD;
+  --echoes-amber: #FFD166;
+  --echoes-crimson: #FF3366;
+  --echoes-card-bg: rgba(13, 32, 66, 0.78);
+  --echoes-card-border: rgba(57, 139, 255, 0.28);
+  --echoes-glow-cyan: 0 0 25px rgba(0, 229, 255, 0.35);
+  --echoes-glow-blue: 0 0 30px rgba(57, 139, 255, 0.4);
+
+  position: relative;
+  min-height: 80vh;
+  color: #FFFFFF;
+}
+
+/* ─── Animated Background Vault Pulse ─── */
+.echoes-vault-bg {
+  background: radial-gradient(circle at 50% 20%, rgba(20, 50, 95, 0.6) 0%, rgba(7, 21, 47, 0.98) 80%);
+  border-radius: 24px;
+  border: 1px solid var(--echoes-card-border);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 40px rgba(57, 139, 255, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+
+.echoes-vault-bg::before {
+  content: '';
+  position: absolute;
+  top: -100px;
+  right: -100px;
+  width: 350px;
+  height: 350px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.14) 0%, transparent 70%);
+  pointer-events: none;
+  animation: pulseEcho 8s ease-in-out infinite alternate;
+}
+
+@keyframes pulseEcho {
+  0% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+  100% { transform: scale(1.15) translate(-20px, 20px); opacity: 0.9; }
+}
+
+/* ─── Glass Cards & Tiles ─── */
+.echoes-card {
+  background: var(--echoes-card-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--echoes-card-border);
+  border-radius: 16px;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+.echoes-card:hover {
+  border-color: rgba(0, 229, 255, 0.6);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6), var(--echoes-glow-cyan);
+  transform: translateY(-2px);
+}
+
+.echoes-card.selected {
+  border-color: var(--echoes-cyan);
+  box-shadow: 0 0 25px rgba(0, 229, 255, 0.5);
+  background: rgba(22, 53, 98, 0.88);
+}
+
+/* ─── Cyber Pill & Badges ─── */
+.echoes-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(57, 139, 255, 0.15);
+  border: 1px solid rgba(57, 139, 255, 0.35);
+  color: #A9D1FF;
+}
+
+.echoes-badge.cyan {
+  background: rgba(0, 229, 255, 0.15);
+  border-color: rgba(0, 229, 255, 0.4);
+  color: var(--echoes-cyan);
+}
+
+.echoes-badge.violet {
+  background: rgba(157, 78, 221, 0.18);
+  border-color: rgba(157, 78, 221, 0.4);
+  color: #D3A4FF;
+}
+
+.echoes-badge.amber {
+  background: rgba(255, 209, 102, 0.18);
+  border-color: rgba(255, 209, 102, 0.4);
+  color: var(--echoes-amber);
+}
+
+/* ─── Navigation Tabs & Steps ─── */
+.echoes-step-tab {
+  background: rgba(13, 32, 66, 0.55);
+  border: 1px solid rgba(57, 139, 255, 0.2);
+  color: #9EB5D6;
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.echoes-step-tab:hover {
+  background: rgba(57, 139, 255, 0.2);
+  color: #FFFFFF;
+}
+
+.echoes-step-tab.active {
+  background: linear-gradient(135deg, rgba(57, 139, 255, 0.3) 0%, rgba(0, 229, 255, 0.25) 100%);
+  border-color: var(--echoes-cyan);
+  color: #FFFFFF;
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.25);
+}
+
+/* ─── Evidence Board Clue Pin ─── */
+.clue-pin {
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.clue-pin.connected {
+  border-color: #00E5FF !important;
+  background: rgba(10, 40, 75, 0.85);
+}
+
+/* ─── Memory Fragment Hologram ─── */
+.memory-fragment-orb {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.35) 0%, rgba(13, 32, 66, 0.8) 75%);
+  border: 2px solid var(--echoes-cyan);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.45);
+  transition: all 0.25s ease;
+}
+
+.memory-fragment-orb.locked {
+  background: rgba(20, 35, 60, 0.4);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: none;
+  opacity: 0.45;
+}
+
+/* ─── Timeline Draggable / Touch Items ─── */
+.timeline-card {
+  background: rgba(13, 32, 66, 0.7);
+  border: 1px solid rgba(57, 139, 255, 0.25);
+  border-radius: 12px;
+  padding: 12px 16px;
+  transition: all 0.2s;
+}
+
+.timeline-card:hover {
+  border-color: rgba(57, 139, 255, 0.6);
+  background: rgba(20, 48, 90, 0.75);
+}
+
+.timeline-card.correct {
+  border-color: #00E676;
+  background: rgba(0, 230, 118, 0.1);
+}
+
+/* ─── Modal Glass Overlay ─── */
+.echoes-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(4, 12, 28, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.echoes-modal-dialog {
+  max-width: 650px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 20px;
+  background: #0D2042;
+  border: 1px solid rgba(57, 139, 255, 0.35);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 40px rgba(57, 139, 255, 0.2);
+}

@@ -1,0 +1,55 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+
+    "households": {
+      "$householdId": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        "settings": {
+          ".validate": "newData.hasChildren(['householdName'])"
+        },
+        "profiles": {
+          "$profileId": {
+            ".validate": "newData.hasChildren(['nickname', 'avatar', 'role'])"
+          }
+        }
+      }
+    },
+
+    "rooms": {
+      "$roomCode": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['gameId', 'status', 'host'])",
+        "gameId": {
+          ".validate": "newData.isString()"
+        },
+        "status": {
+          ".validate": "newData.val() === 'waiting' || newData.val() === 'playing' || newData.val() === 'finished' || newData.val() === 'abandoned'"
+        },
+        "host": {
+          ".validate": "newData.hasChildren(['profileId', 'nickname'])"
+        },
+        "guest": {
+          ".validate": "!newData.exists() || newData.hasChildren(['profileId', 'nickname'])"
+        },
+        "gameState": {
+          ".validate": "newData.exists()"
+        }
+      }
+    },
+
+    "scores": {
+      "singlePlayer": {
+        "$gameId": {
+          "$profileId": {
+            ".read": "auth != null",
+            ".write": "auth != null"
+          }
+        }
+      }
+    }
+  }
+}

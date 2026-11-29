@@ -1,0 +1,152 @@
+/* ==========================================================================
+   THE LITTLE PLAYGROUND THEME
+   Visual Identity: Soft Pink (#FFF2F7), White (#FFFFFF), Lavender (#E8D9FF, #D98BAF)
+   ========================================================================== */
+
+.theme-playground {
+  --kids-bg-main: #FFF2F7;
+  --kids-bg-card: #FFFFFF;
+  --kids-bg-tint: #FDF6FA;
+  --kids-lavender: #E8D9FF;
+  --kids-lavender-dark: #8F69DE;
+  --kids-pink-soft: #F7C5D9;
+  --kids-pink-primary: #D98BAF;
+  --kids-pink-dark: #A45D7D;
+  --kids-accent-yellow: #FFF1C5;
+  --kids-accent-mint: #D2F7E4;
+  --kids-text-primary: #4A293E;
+  --kids-text-secondary: #7F586F;
+  --kids-text-muted: #A68097;
+  --kids-shadow: 0 8px 24px -4px rgba(217, 139, 175, 0.22);
+  --kids-shadow-hover: 0 14px 30px -4px rgba(217, 139, 175, 0.35);
+
+  background-color: var(--kids-bg-main);
+  background-image: 
+    radial-gradient(circle at 10% 15%, rgba(247, 197, 217, 0.45) 0%, transparent 40%),
+    radial-gradient(circle at 90% 85%, rgba(232, 217, 255, 0.5) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, #FFF2F7 0%, #FFE9F2 100%);
+  background-attachment: fixed;
+  color: var(--kids-text-primary);
+  min-height: 100vh;
+  font-family: var(--font-kids);
+}
+
+/* Kids Navigation */
+.theme-playground .kids-navbar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 3px solid var(--kids-pink-soft);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 16px rgba(217, 139, 175, 0.1);
+}
+
+.theme-playground .kids-brand {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--kids-pink-dark);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-playground .kids-nav-pill {
+  color: var(--kids-text-secondary);
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: 1rem;
+  transition: all var(--transition-normal);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-playground .kids-nav-pill:hover,
+.theme-playground .kids-nav-pill.active {
+  background: var(--kids-lavender);
+  color: var(--kids-lavender-dark);
+  transform: scale(1.04);
+}
+
+/* Rounded Cards */
+.theme-playground .kids-card {
+  background: var(--kids-bg-card);
+  border-radius: 28px;
+  border: 3px solid #FFF;
+  box-shadow: var(--kids-shadow);
+  transition: all var(--transition-normal);
+  overflow: hidden;
+}
+
+.theme-playground .kids-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: var(--kids-shadow-hover);
+  border-color: var(--kids-pink-soft);
+}
+
+/* Touch-friendly Buttons */
+.theme-playground .btn-kids-primary {
+  background: linear-gradient(135deg, #FFB3CE 0%, #D98BAF 100%);
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 12px 28px;
+  box-shadow: 0 6px 18px rgba(217, 139, 175, 0.35);
+  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.theme-playground .btn-kids-primary:hover {
+  background: linear-gradient(135deg, #FFA3C3 0%, #C8759B 100%);
+  transform: translateY(-2px) scale(1.02);
+  color: #FFFFFF;
+  box-shadow: 0 8px 22px rgba(217, 139, 175, 0.45);
+}
+
+.theme-playground .btn-kids-secondary {
+  background: var(--kids-lavender);
+  color: var(--kids-lavender-dark);
+  border: 2px solid #FFFFFF;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 10px 22px;
+  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.theme-playground .btn-kids-secondary:hover {
+  background: #D9C3FC;
+  transform: translateY(-2px);
+  color: #6C44BC;
+}
+
+/* Badges */
+.theme-playground .kids-badge {
+  background: var(--kids-pink-soft);
+  color: var(--kids-pink-dark);
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

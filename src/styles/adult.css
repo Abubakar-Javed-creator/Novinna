@@ -1,0 +1,211 @@
+/* ==========================================================================
+   THE MIDNIGHT LOUNGE THEME
+   Visual Identity: Deep Navy (#07152F), White (#FFFFFF), Electric Blue (#398BFF)
+   ========================================================================== */
+
+.theme-midnight {
+  --midnight-bg-deep: #07152F;
+  --midnight-bg-surface: #0D2042;
+  --midnight-bg-elevated: #16315B;
+  --midnight-card-glass: rgba(13, 32, 66, 0.75);
+  --midnight-card-border: rgba(57, 139, 255, 0.22);
+  --midnight-card-border-hover: rgba(57, 139, 255, 0.6);
+  --midnight-accent: #398BFF;
+  --midnight-accent-glow: rgba(57, 139, 255, 0.35);
+  --midnight-accent-subtle: #A9D1FF;
+  --midnight-text-primary: #FFFFFF;
+  --midnight-text-secondary: #9EB5D6;
+  --midnight-text-muted: #627D9E;
+
+  background-color: var(--midnight-bg-deep);
+  background-image: 
+    radial-gradient(ellipse 70% 55% at 15% 18%, rgba(57, 139, 255, 0.28) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 45% at 85% 82%, rgba(57, 139, 255, 0.18) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 35% at 50% 5%, rgba(80, 160, 255, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(7, 21, 47, 0.92) 0%, var(--midnight-bg-deep) 100%);
+  background-attachment: fixed;
+  color: var(--midnight-text-primary);
+  min-height: 100vh;
+  font-family: var(--font-base);
+  position: relative;
+}
+
+/* Blue luminescent ambient glow orbs — decorative pseudo-elements */
+.theme-midnight::before {
+  content: '';
+  position: fixed;
+  top: -180px;
+  left: -120px;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(57, 139, 255, 0.22) 0%, rgba(57, 139, 255, 0.07) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+  animation: glowPulse 7s ease-in-out infinite alternate;
+}
+
+.theme-midnight::after {
+  content: '';
+  position: fixed;
+  bottom: -150px;
+  right: -100px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(57, 139, 255, 0.18) 0%, rgba(30, 90, 200, 0.07) 50%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+  animation: glowPulse 9s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes glowPulse {
+  0%   { opacity: 0.6; transform: scale(1); }
+  50%  { opacity: 1;   transform: scale(1.08); }
+  100% { opacity: 0.75; transform: scale(0.96); }
+}
+
+/* Midnight Navigation */
+.theme-midnight .midnight-navbar {
+  background: rgba(7, 21, 47, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--midnight-card-border);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  transition: border-color var(--transition-normal);
+}
+
+.theme-midnight .midnight-brand {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.theme-midnight .midnight-brand .brand-badge {
+  background: linear-gradient(135deg, #398BFF 0%, #16315B 100%);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.theme-midnight .midnight-nav-link {
+  color: var(--midnight-text-secondary);
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all var(--transition-fast);
+}
+
+.theme-midnight .midnight-nav-link:hover,
+.theme-midnight .midnight-nav-link.active {
+  color: #FFFFFF;
+  background: rgba(57, 139, 255, 0.12);
+  border-color: rgba(57, 139, 255, 0.3);
+}
+
+/* Glassmorphic Cards */
+.theme-midnight .midnight-card {
+  background: var(--midnight-card-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--midnight-card-border);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 20px -5px rgba(57, 139, 255, 0.08);
+  transition: all var(--transition-normal);
+}
+
+.theme-midnight .midnight-card:hover {
+  border-color: var(--midnight-card-border-hover);
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.7), 0 0 30px 0 var(--midnight-accent-glow);
+  transform: translateY(-4px);
+}
+
+/* Buttons */
+.theme-midnight .btn-midnight-primary {
+  background: linear-gradient(135deg, #398BFF 0%, #1F6AE0 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 10px 22px;
+  box-shadow: 0 4px 15px rgba(57, 139, 255, 0.35);
+  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.theme-midnight .btn-midnight-primary:hover {
+  background: linear-gradient(135deg, #4F9BFF 0%, #2A75EB 100%);
+  box-shadow: 0 6px 22px rgba(57, 139, 255, 0.55);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.theme-midnight .btn-midnight-secondary {
+  background: rgba(22, 49, 91, 0.5);
+  color: var(--midnight-text-primary);
+  border: 1px solid var(--midnight-card-border);
+  border-radius: 10px;
+  font-weight: 500;
+  padding: 10px 20px;
+  transition: all var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.theme-midnight .btn-midnight-secondary:hover {
+  background: rgba(57, 139, 255, 0.15);
+  border-color: var(--midnight-accent);
+  color: #FFFFFF;
+}
+
+/* Tag & Status Pills */
+.theme-midnight .midnight-badge-multi {
+  background: rgba(57, 139, 255, 0.16);
+  border: 1px solid rgba(57, 139, 255, 0.35);
+  color: var(--midnight-accent-subtle);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.theme-midnight .midnight-badge-single {
+  background: rgba(158, 181, 214, 0.12);
+  border: 1px solid rgba(158, 181, 214, 0.25);
+  color: #D3E4FF;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
