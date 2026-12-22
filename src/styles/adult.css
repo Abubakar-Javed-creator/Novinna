@@ -209,3 +209,65 @@
   align-items: center;
   gap: 5px;
 }
+
+/* Midnight Lounge Card Cover Photos & App Icons */
+.theme-midnight .midnight-card-cover {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #051026 0%, #0D2042 100%);
+  border: 1px solid rgba(57, 139, 255, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(169, 209, 255, 0.06), 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.theme-midnight .midnight-card-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 58%, rgba(7, 21, 47, 0.55) 100%);
+  pointer-events: none;
+}
+
+.theme-midnight .midnight-card:hover .midnight-card-cover {
+  border-color: rgba(57, 139, 255, 0.6);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(57, 139, 255, 0.2);
+}
+
+.theme-midnight .midnight-card-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-midnight .midnight-card:hover .midnight-card-cover-img {
+  transform: scale(1.05);
+}
+
+.theme-midnight .midnight-app-icon {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid rgba(57, 139, 255, 0.48);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), 0 0 14px rgba(57, 139, 255, 0.22);
+  background: #07152F;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.theme-midnight .midnight-card:hover .midnight-app-icon {
+  transform: scale(1.05);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 229, 255, 0.32);
+}
+
+.theme-midnight .midnight-app-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

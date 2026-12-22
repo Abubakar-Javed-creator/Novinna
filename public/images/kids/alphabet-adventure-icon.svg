@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#EC4899"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#3B0764" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <path d="M 10 24 Q 64 42 118 24 V 14 C 118 6 112 0 104 0 H 24 C 16 0 10 6 10 14 Z" fill="url(#gloss)"/>
+  <g filter="url(#sh)">
+    <rect x="20" y="34" width="54" height="54" rx="14" transform="rotate(-10 47 61)" fill="#FFD166" stroke="#FFF" stroke-width="3"/>
+    <text x="45" y="73" text-anchor="middle" transform="rotate(-10 47 61)" font-family="Fredoka, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="36" fill="#D9480F">A</text>
+    <rect x="54" y="42" width="54" height="54" rx="14" transform="rotate(8 81 69)" fill="#48CAE4" stroke="#FFF" stroke-width="3"/>
+    <text x="81" y="81" text-anchor="middle" transform="rotate(8 81 69)" font-family="Fredoka, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="36" fill="#0369A1">B</text>
+  </g>
+</svg>

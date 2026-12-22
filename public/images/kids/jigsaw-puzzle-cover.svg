@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7FD6FF"/>
+      <stop offset="65%" stop-color="#C9EEFF"/>
+      <stop offset="100%" stop-color="#FFF5D6"/>
+    </linearGradient>
+    <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8AE67E"/>
+      <stop offset="100%" stop-color="#4EC35A"/>
+    </linearGradient>
+    <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6DD469"/>
+      <stop offset="100%" stop-color="#39AC4B"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FFFDE7"/>
+      <stop offset="55%" stop-color="#FFD54F"/>
+      <stop offset="100%" stop-color="#FFB300" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#4A293E" flood-opacity="0.22"/>
+    </filter>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky & Glow -->
+  <rect width="480" height="270" fill="url(#sky)"/>
+  <circle cx="80" cy="58" r="64" fill="url(#sunGlow)"/>
+  <circle cx="80" cy="58" r="28" fill="#FFD54F"/>
+  <circle cx="80" cy="58" r="22" fill="#FFF176"/>
+
+  <!-- Rainbow Arc -->
+  <path d="M 190 210 A 150 150 0 0 1 460 150" fill="none" stroke="#FF7B9C" stroke-width="11" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 200 215 A 140 140 0 0 1 455 160" fill="none" stroke="#FFD166" stroke-width="11" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 210 220 A 130 130 0 0 1 450 170" fill="none" stroke="#70D6FF" stroke-width="11" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Clouds -->
+  <g fill="#FFFFFF" opacity="0.92">
+    <ellipse cx="375" cy="55" rx="34" ry="18"/>
+    <ellipse cx="400" cy="49" rx="24" ry="20"/>
+    <ellipse cx="352" cy="58" rx="20" ry="15"/>
+    <ellipse cx="185" cy="46" rx="26" ry="14"/>
+    <ellipse cx="204" cy="42" rx="18" ry="15"/>
+  </g>
+
+  <!-- Hills -->
+  <path d="M0 198 Q120 158 260 192 Q380 220 480 176 L480 270 L0 270 Z" fill="url(#hill1)"/>
+  <path d="M0 224 Q150 192 300 226 Q400 245 480 212 L480 270 L0 270 Z" fill="url(#hill2)"/>
+
+  <!-- Interlocking Puzzle Board Frame -->
+  <g filter="url(#cardShadow)" transform="translate(115, 34)">
+    <!-- Piece 1 (Top-Left Sunny Lion) -->
+    <g transform="translate(-8, -6) rotate(-4 60 50)">
+      <path d="M 14 0 H 112 V 38 C 125 35 128 58 112 56 V 96 H 68 C 71 109 47 111 50 96 H 14 C 6 96 0 90 0 82 V 14 C 0 6 6 0 14 0 Z" fill="#FFE082" stroke="#FFFFFF" stroke-width="3.5"/>
+      <!-- Cute Lion Head -->
+      <circle cx="58" cy="48" r="30" fill="#FF9800"/>
+      <circle cx="58" cy="48" r="22" fill="#FFE082"/>
+      <circle cx="43" cy="30" r="7" fill="#FFA726"/>
+      <circle cx="73" cy="30" r="7" fill="#FFA726"/>
+      <circle cx="50" cy="45" r="3.5" fill="#4A293E"/>
+      <circle cx="66" cy="45" r="3.5" fill="#4A293E"/>
+      <circle cx="49" cy="44" r="1.2" fill="#FFF"/>
+      <circle cx="65" cy="44" r="1.2" fill="#FFF"/>
+      <polygon points="54,51 62,51 58,56" fill="#E65100"/>
+      <path d="M 52 58 Q 58 63 64 58" fill="none" stroke="#4A293E" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Crown -->
+      <polygon points="48,22 53,28 58,19 63,28 68,22 68,31 48,31" fill="#FFD700"/>
+    </g>
+
+    <!-- Piece 2 (Top-Right Ocean Dolphin) -->
+    <g transform="translate(124, -4) rotate(3 60 50)">
+      <path d="M 0 0 H 98 C 106 0 112 6 112 14 V 82 C 112 90 106 96 98 96 H 62 C 65 110 43 110 46 96 H 0 V 56 C 14 59 14 35 0 38 Z" fill="#81D4FA" stroke="#FFFFFF" stroke-width="3.5"/>
+      <!-- Water splash & cute Dolphin -->
+      <path d="M 0 70 Q 56 58 112 72 V 96 H 0 Z" fill="#29B6F6" opacity="0.65"/>
+      <path d="M 28 56 C 34 28 68 22 86 44 C 75 46 72 52 80 62 C 62 54 46 58 34 68 Z" fill="#0288D1"/>
+      <circle cx="68" cy="41" r="2.6" fill="#FFF"/>
+      <circle cx="68.5" cy="41" r="1.4" fill="#1A237E"/>
+      <circle cx="24" cy="34" r="4" fill="#FFF" opacity="0.7"/>
+      <circle cx="33" cy="24" r="2.5" fill="#FFF" opacity="0.7"/>
+    </g>
+
+    <!-- Piece 3 (Bottom-Left Cosmic Rocket) -->
+    <g transform="translate(2, 106)">
+      <path d="M 0 0 H 48 C 45 14 68 14 66 0 H 112 V 42 C 126 39 126 62 112 59 V 96 H 14 C 6 96 0 90 0 82 Z" fill="#B39DDB" stroke="#FFFFFF" stroke-width="3.5"/>
+      <!-- Stars & Rocket -->
+      <circle cx="26" cy="26" r="2.5" fill="#FFF176"/>
+      <circle cx="88" cy="24" r="3" fill="#FFF"/>
+      <g transform="translate(56, 48) rotate(-28)">
+        <ellipse cx="0" cy="0" rx="13" ry="22" fill="#FFFFFF"/>
+        <path d="M -9 -14 Q 0 -28 9 -14 Z" fill="#FF4081"/>
+        <circle cx="0" cy="-2" r="6" fill="#40C4FF"/>
+        <polygon points="-13,8 -20,20 -8,17" fill="#FF6D00"/>
+        <polygon points="13,8 20,20 8,17" fill="#FF6D00"/>
+      </g>
+    </g>
+
+    <!-- Piece 4 (Bottom-Right Floating Puzzle Tile clicking into place!) -->
+    <g transform="translate(132, 114) rotate(7 55 48)">
+      <path d="M 0 0 H 46 C 43 14 65 14 62 0 H 98 C 106 0 112 6 112 14 V 82 C 112 90 106 96 98 96 H 0 V 59 C 14 62 14 39 0 42 Z" fill="#FFB3CE" stroke="#FFFFFF" stroke-width="3.5"/>
+      <!-- Cute Starburst & Unicorn Horn -->
+      <polygon points="56,22 63,38 80,40 67,51 71,68 56,59 41,68 45,51 32,40 49,38" fill="#FFD54F" stroke="#FFF" stroke-width="2"/>
+      <circle cx="50" cy="47" r="2.2" fill="#4A293E"/>
+      <circle cx="62" cy="47" r="2.2" fill="#4A293E"/>
+      <path d="M 52 53 Q 56 56 60 53" fill="none" stroke="#4A293E" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Floating Sparkles -->
+  <g fill="#FFFFFF">
+    <path d="M 60 155 L 63 163 L 71 166 L 63 169 L 60 177 L 57 169 L 49 166 L 57 163 Z"/>
+    <path d="M 418 106 L 421 114 L 429 117 L 421 120 L 418 128 L 415 120 L 407 117 L 415 114 Z" fill="#FFF59D"/>
+    <circle cx="38" cy="212" r="5" fill="#FF4081"/>
+    <circle cx="435" cy="218" r="6" fill="#FFD54F"/>
+  </g>
+</svg>

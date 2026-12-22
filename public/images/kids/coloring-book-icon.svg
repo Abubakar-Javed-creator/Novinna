@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF9A3C"/>
+      <stop offset="50%" stop-color="#FF5E97"/>
+      <stop offset="100%" stop-color="#845EC2"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#4A293E" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <path d="M 10 24 Q 64 42 118 24 V 14 C 118 6 112 0 104 0 H 24 C 16 0 10 6 10 14 Z" fill="url(#gloss)"/>
+  <g filter="url(#sh)">
+    <!-- Palette -->
+    <path d="M 64 24 C 36 24 20 44 20 66 C 20 90 40 104 66 104 C 76 104 82 96 78 88 C 74 80 80 74 90 74 C 102 74 108 66 108 56 C 108 36 88 24 64 24 Z" fill="#FFF8E7" stroke="#FFF" stroke-width="3"/>
+    <circle cx="44" cy="48" r="8" fill="#FF4081"/>
+    <circle cx="68" cy="40" r="8" fill="#FFD740"/>
+    <circle cx="90" cy="52" r="8" fill="#40C4FF"/>
+    <circle cx="42" cy="74" r="8" fill="#00E676"/>
+    <!-- Brush -->
+    <g transform="translate(80, 54) rotate(35)">
+      <path d="M 7 0 C 14 10 14 20 7 22 C 0 20 0 10 7 0 Z" fill="#7C4DFF"/>
+      <rect x="2" y="22" width="10" height="44" rx="5" fill="#FFB300" stroke="#FFF" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>

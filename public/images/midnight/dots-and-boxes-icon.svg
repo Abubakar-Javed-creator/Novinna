@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#091D42"/>
+      <stop offset="100%" stop-color="#194B94"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#bg)" stroke="#398BFF" stroke-opacity="0.55" stroke-width="3"/>
+  <rect x="28" y="28" width="36" height="36" rx="5" fill="#00E5FF" fill-opacity="0.28"/>
+  <rect x="64" y="64" width="36" height="36" rx="5" fill="#FF4E78" fill-opacity="0.28"/>
+  <g stroke-width="4.5" stroke-linecap="round" filter="url(#glow)">
+    <line x1="28" y1="28" x2="64" y2="28" stroke="#00E5FF"/>
+    <line x1="28" y1="28" x2="28" y2="64" stroke="#00E5FF"/>
+    <line x1="64" y1="28" x2="64" y2="64" stroke="#00E5FF"/>
+    <line x1="28" y1="64" x2="64" y2="64" stroke="#00E5FF"/>
+    <line x1="64" y1="64" x2="100" y2="64" stroke="#FF4E78"/>
+    <line x1="100" y1="64" x2="100" y2="100" stroke="#FF4E78"/>
+    <line x1="64" y1="100" x2="100" y2="100" stroke="#FF4E78"/>
+    <line x1="64" y1="64" x2="64" y2="100" stroke="#FF4E78"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="28" cy="28" r="5"/><circle cx="64" cy="28" r="5"/><circle cx="100" cy="28" r="5"/>
+    <circle cx="28" cy="64" r="5"/><circle cx="64" cy="64" r="5"/><circle cx="100" cy="64" r="5"/>
+    <circle cx="28" cy="100" r="5"/><circle cx="64" cy="100" r="5"/><circle cx="100" cy="100" r="5"/>
+  </g>
+</svg>

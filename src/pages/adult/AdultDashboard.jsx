@@ -19,7 +19,8 @@ import { GameCard } from '../../components/games/GameCard';
 import { GameGrid } from '../../components/games/GameGrid';
 import { usePlayer } from '../../hooks/usePlayer';
 import { useAuth } from '../../hooks/useAuth';
-import { createRoom } from '../../services/firebase/multiplayerService';
+import { createRoom, joinRoom } from '../../services/firebase/multiplayerService';
+import { MULTIPLAYER_GAME_LIST, getInitialGameState } from '../../services/firebase/gameDefaults';
 
 // Catalog of Midnight Lounge Games
 const ADULT_GAMES = [
@@ -30,6 +31,8 @@ const ADULT_GAMES = [
     category: 'Board',
     mode: 'multiplayer',
     icon: Grid3X3,
+    coverImage: '/images/midnight/tic-tac-toe-cover.svg',
+    appIcon: '/images/midnight/tic-tac-toe-icon.svg',
   },
   {
     id: 'connect-four',
@@ -38,6 +41,8 @@ const ADULT_GAMES = [
     category: 'Strategy',
     mode: 'multiplayer',
     icon: Hash,
+    coverImage: '/images/midnight/connect-four-cover.svg',
+    appIcon: '/images/midnight/connect-four-icon.svg',
   },
   {
     id: 'chess',
@@ -46,6 +51,8 @@ const ADULT_GAMES = [
     category: 'Strategy',
     mode: 'multiplayer',
     icon: Crown,
+    coverImage: '/images/midnight/chess-cover.svg',
+    appIcon: '/images/midnight/chess-icon.svg',
   },
   {
     id: 'checkers',
@@ -54,6 +61,8 @@ const ADULT_GAMES = [
     category: 'Strategy',
     mode: 'multiplayer',
     icon: Users,
+    coverImage: '/images/midnight/checkers-cover.svg',
+    appIcon: '/images/midnight/checkers-icon.svg',
   },
   {
     id: 'battleship',
@@ -62,6 +71,8 @@ const ADULT_GAMES = [
     category: 'Strategy',
     mode: 'multiplayer',
     icon: Trophy,
+    coverImage: '/images/midnight/battleship-cover.svg',
+    appIcon: '/images/midnight/battleship-icon.svg',
   },
   {
     id: 'sudoku',
@@ -70,6 +81,8 @@ const ADULT_GAMES = [
     category: 'Puzzle',
     mode: 'singleplayer',
     icon: Gamepad2,
+    coverImage: '/images/midnight/sudoku-cover.svg',
+    appIcon: '/images/midnight/sudoku-icon.svg',
   },
   {
     id: 'snake',
@@ -78,6 +91,8 @@ const ADULT_GAMES = [
     category: 'Arcade',
     mode: 'singleplayer',
     icon: Flame,
+    coverImage: '/images/midnight/snake-cover.svg',
+    appIcon: '/images/midnight/snake-icon.svg',
   },
   {
     id: 'minesweeper',
@@ -86,6 +101,8 @@ const ADULT_GAMES = [
     category: 'Puzzle',
     mode: 'singleplayer',
     icon: Trophy,
+    coverImage: '/images/midnight/minesweeper-cover.svg',
+    appIcon: '/images/midnight/minesweeper-icon.svg',
   },
   {
     id: 'solitaire',
@@ -94,6 +111,8 @@ const ADULT_GAMES = [
     category: 'Cards',
     mode: 'singleplayer',
     icon: Trophy,
+    coverImage: '/images/midnight/solitaire-cover.svg',
+    appIcon: '/images/midnight/solitaire-icon.svg',
   },
   {
     id: 'rock-paper-scissors',
@@ -102,6 +121,8 @@ const ADULT_GAMES = [
     category: 'Party',
     mode: 'multiplayer',
     icon: Scissors,
+    coverImage: '/images/midnight/rock-paper-scissors-cover.svg',
+    appIcon: '/images/midnight/rock-paper-scissors-icon.svg',
   },
   {
     id: 'dots-and-boxes',
@@ -110,6 +131,8 @@ const ADULT_GAMES = [
     category: 'Strategy',
     mode: 'multiplayer',
     icon: Grid2X2,
+    coverImage: '/images/midnight/dots-and-boxes-cover.svg',
+    appIcon: '/images/midnight/dots-and-boxes-icon.svg',
   },
   {
     id: 'echoes',
@@ -118,6 +141,8 @@ const ADULT_GAMES = [
     category: 'Mystery',
     mode: 'singleplayer',
     icon: Brain,
+    coverImage: '/images/midnight/echoes-cover.svg',
+    appIcon: '/images/midnight/echoes-icon.svg',
   },
   {
     id: 'neon-rush',
@@ -126,6 +151,8 @@ const ADULT_GAMES = [
     category: 'Arcade',
     mode: 'singleplayer',
     icon: Zap,
+    coverImage: '/images/midnight/neon-rush-cover.svg',
+    appIcon: '/images/midnight/neon-rush-icon.svg',
   },
 ];
 
@@ -133,8 +160,11 @@ export const AdultDashboard = () => {
   const { activeProfile } = usePlayer();
   const { isFirebaseConnected } = useAuth();
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'multiplayer' | 'singleplayer' | 'favorites'
+  const [selectedHostGame, setSelectedHostGame] = useState('tic-tac-toe');
   const [roomCodeInput, setRoomCodeInput] = useState('');
   const [isCreatingRoom, setIsCreatingRoom] = useState(false);
+  const [isJoiningRoom, setIsJoiningRoom] = useState(false);
+  const [roomError, setRoomError] = useState('');
   const navigate = useNavigate();
 
   const filteredGames = ADULT_GAMES.filter((game) => {
@@ -146,24 +176,36 @@ export const AdultDashboard = () => {
 
   const handleCreateRoom = async () => {
     setIsCreatingRoom(true);
+    setRoomError('');
     try {
-      const room = await createRoom('tic-tac-toe', activeProfile, {
-        board: Array(9).fill(null),
-        currentTurn: 'X',
-        winner: null,
-      });
-      navigate(`/adult/game/tic-tac-toe?room=${room.roomCode}`);
+      const room = await createRoom(
+        selectedHostGame,
+        activeProfile,
+        getInitialGameState(selectedHostGame)
+      );
+      navigate(`/adult/game/${selectedHostGame}?room=${room.roomCode}`);
     } catch (err) {
-      alert(`Could not create room: ${err.message}`);
+      setRoomError(`Could not create room: ${err.message}`);
     } finally {
       setIsCreatingRoom(false);
     }
   };
 
-  const handleJoinRoom = (e) => {
+  const handleJoinRoom = async (e) => {
     e.preventDefault();
-    if (!roomCodeInput.trim()) return;
-    navigate(`/adult/game/tic-tac-toe?room=${roomCodeInput.trim().toUpperCase()}`);
+    const code = roomCodeInput.trim().toUpperCase();
+    if (!code) return;
+    setIsJoiningRoom(true);
+    setRoomError('');
+    try {
+      const joinedRoom = await joinRoom(code, activeProfile);
+      const targetGame = joinedRoom.gameId || 'tic-tac-toe';
+      navigate(`/adult/game/${targetGame}?room=${joinedRoom.roomCode}`);
+    } catch (err) {
+      setRoomError(err.message || `Could not find room "${code}".`);
+    } finally {
+      setIsJoiningRoom(false);
+    }
   };
 
   const handlePlayGame = (gameId) => {
@@ -194,33 +236,57 @@ export const AdultDashboard = () => {
             </p>
 
             <div className="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill" style={{ backgroundColor: 'rgba(57, 139, 255, 0.1)', border: '1px solid rgba(57, 139, 255, 0.25)', fontSize: '0.78rem' }}>
-              <span style={{ color: isFirebaseConnected ? '#00E5FF' : '#FFD700' }}>●</span>
+              <span style={{ color: '#00E5FF' }}>●</span>
               <span style={{ color: '#A9D1FF' }}>
                 {isFirebaseConnected 
                   ? 'Cloud Mode: Firebase Realtime Database Active' 
-                  : 'Local Dev Mode: Multi-Tab Synced Bridge Active (2 Windows/Tabs)'}
+                  : 'Cross-Device Sync Active: Play via Room Key on Any Device'}
               </span>
             </div>
           </div>
 
           <div className="col-12 col-lg-5">
-            <div className="d-flex flex-column flex-sm-row gap-3">
-              <button
-                onClick={handleCreateRoom}
-                disabled={isCreatingRoom}
-                className="btn-midnight-primary py-3 flex-grow-1"
-              >
-                <PlusCircle size={18} />
-                <span>{isCreatingRoom ? 'Creating...' : 'Host Match Room'}</span>
-              </button>
+            <div className="d-flex flex-column gap-2">
+              <div className="d-flex flex-column flex-sm-row gap-2">
+                <select
+                  value={selectedHostGame}
+                  onChange={(e) => setSelectedHostGame(e.target.value)}
+                  className="form-select"
+                  aria-label="Select game to host"
+                  style={{
+                    backgroundColor: 'rgba(7, 21, 47, 0.85)',
+                    borderColor: 'rgba(57, 139, 255, 0.4)',
+                    color: '#FFFFFF',
+                    borderRadius: '10px',
+                    maxWidth: '210px',
+                  }}
+                >
+                  {MULTIPLAYER_GAME_LIST.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.title}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  onClick={handleCreateRoom}
+                  disabled={isCreatingRoom || isJoiningRoom}
+                  className="btn-midnight-primary py-2 px-3 flex-grow-1"
+                >
+                  <PlusCircle size={18} />
+                  <span>{isCreatingRoom ? 'Creating...' : 'Host Match Room'}</span>
+                </button>
+              </div>
 
-              <form onSubmit={handleJoinRoom} className="d-flex gap-2 flex-grow-1">
+              <form onSubmit={handleJoinRoom} className="d-flex gap-2">
                 <input
                   type="text"
-                  placeholder="6-char code"
+                  placeholder="Enter 6-char room key"
                   maxLength={6}
                   value={roomCodeInput}
-                  onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
+                  onChange={(e) => {
+                    setRoomCodeInput(e.target.value.toUpperCase());
+                    if (roomError) setRoomError('');
+                  }}
                   className="form-control text-center text-uppercase fw-bold"
                   style={{
                     backgroundColor: 'rgba(7, 21, 47, 0.8)',
@@ -230,10 +296,29 @@ export const AdultDashboard = () => {
                     borderRadius: '10px',
                   }}
                 />
-                <button type="submit" className="btn-midnight-secondary px-3" title="Join Room">
+                <button
+                  type="submit"
+                  disabled={isJoiningRoom || !roomCodeInput.trim()}
+                  className="btn-midnight-secondary px-4"
+                  title="Join Room"
+                >
                   <KeyRound size={18} />
+                  <span className="ms-1">{isJoiningRoom ? 'Joining...' : 'Join'}</span>
                 </button>
               </form>
+
+              {roomError && (
+                <div
+                  className="small px-3 py-2 rounded-3"
+                  style={{
+                    backgroundColor: 'rgba(255, 78, 120, 0.14)',
+                    border: '1px solid rgba(255, 78, 120, 0.45)',
+                    color: '#FF9BB2',
+                  }}
+                >
+                  {roomError}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -295,6 +380,8 @@ export const AdultDashboard = () => {
             mode={game.mode}
             theme="midnight"
             icon={game.icon}
+            coverImage={game.coverImage}
+            appIcon={game.appIcon}
             onPlay={() => handlePlayGame(game.id)}
           />
         ))}

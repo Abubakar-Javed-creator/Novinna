@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9BE2FF"/>
+      <stop offset="68%" stop-color="#E8F6FF"/>
+      <stop offset="100%" stop-color="#FFF4D8"/>
+    </linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9BE870"/>
+      <stop offset="100%" stop-color="#57C05B"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#4A293E" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <rect width="480" height="270" fill="url(#sky)"/>
+  <!-- Rainbow -->
+  <path d="M 40 215 A 195 160 0 0 1 440 215" fill="none" stroke="#FF85A1" stroke-width="10" opacity="0.5"/>
+  <path d="M 52 218 A 183 148 0 0 1 428 218" fill="none" stroke="#FFD166" stroke-width="10" opacity="0.5"/>
+  <path d="M 64 221 A 171 136 0 0 1 416 221" fill="none" stroke="#70D6FF" stroke-width="10" opacity="0.5"/>
+
+  <!-- Hills -->
+  <path d="M 0 198 Q 140 165 270 196 Q 380 218 480 185 L 480 270 L 0 270 Z" fill="url(#hill)"/>
+
+  <!-- 3D Toy Alphabet Blocks -->
+  <!-- Block A (Coral Pink) -->
+  <g filter="url(#sh)" transform="translate(86, 122) rotate(-6)">
+    <rect width="84" height="84" rx="18" fill="#FF6B8B" stroke="#FFFFFF" stroke-width="4"/>
+    <rect x="10" y="10" width="64" height="64" rx="12" fill="#FFE6EC"/>
+    <text x="42" y="59" text-anchor="middle" font-family="Fredoka, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="48" fill="#FF3B6B">A</text>
+  </g>
+
+  <!-- Block B (Sunny Gold, Stacked higher!) -->
+  <g filter="url(#sh)" transform="translate(192, 92) rotate(3)">
+    <rect width="92" height="92" rx="20" fill="#FFD166" stroke="#FFFFFF" stroke-width="4"/>
+    <rect x="10" y="10" width="72" height="72" rx="13" fill="#FFF9DF"/>
+    <text x="46" y="64" text-anchor="middle" font-family="Fredoka, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="52" fill="#F48C06">B</text>
+  </g>
+
+  <!-- Block C (Sky Cyan) -->
+  <g filter="url(#sh)" transform="translate(304, 126) rotate(7)">
+    <rect width="84" height="84" rx="18" fill="#48CAE4" stroke="#FFFFFF" stroke-width="4"/>
+    <rect x="10" y="10" width="64" height="64" rx="12" fill="#E8FAFF"/>
+    <text x="42" y="59" text-anchor="middle" font-family="Fredoka, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="48" fill="#0096C7">C</text>
+  </g>
+
+  <!-- Cute Friendly Owl perched on top of Block B! -->
+  <g filter="url(#sh)" transform="translate(238, 60)">
+    <ellipse cx="0" cy="4" rx="24" ry="22" fill="#8F69DE" stroke="#FFFFFF" stroke-width="3"/>
+    <polygon points="-16,-14 -22,-24 -8,-16" fill="#7248C9"/>
+    <polygon points="16,-14 22,-24 8,-16" fill="#7248C9"/>
+    <ellipse cx="0" cy="11" rx="14" ry="12" fill="#E8D9FF"/>
+    <circle cx="-8" cy="-1" r="7" fill="#FFFFFF"/>
+    <circle cx="8" cy="-1" r="7" fill="#FFFFFF"/>
+    <circle cx="-7" cy="-1" r="3.5" fill="#2D1E3E"/>
+    <circle cx="9" cy="-1" r="3.5" fill="#2D1E3E"/>
+    <polygon points="-4,5 4,5 0,10" fill="#FFB300"/>
+  </g>
+
+  <!-- Cute Red Apple beside Block A -->
+  <g filter="url(#sh)" transform="translate(64, 188)">
+    <circle cx="0" cy="4" r="17" fill="#FF3B5C" stroke="#FFFFFF" stroke-width="2.5"/>
+    <ellipse cx="5" cy="-14" rx="7" ry="4" fill="#66BB6A"/>
+    <circle cx="-5" cy="2" r="2" fill="#4A293E"/>
+    <circle cx="5" cy="2" r="2" fill="#4A293E"/>
+    <path d="M -3 8 Q 0 11 3 8" fill="none" stroke="#4A293E" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Floating Sparkle Stars -->
+  <g fill="#FFD166">
+    <path d="M 134 46 L 138 56 L 148 59 L 138 62 L 134 72 L 130 62 L 120 59 L 130 56 Z"/>
+    <path d="M 380 54 L 383 61 L 390 64 L 383 67 L 380 74 L 377 67 L 370 64 L 377 61 Z" fill="#FFFFFF"/>
+  </g>
+</svg>

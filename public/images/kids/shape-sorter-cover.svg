@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E3F9F1"/>
+      <stop offset="50%" stop-color="#FFF5D9"/>
+      <stop offset="100%" stop-color="#F2E4FF"/>
+    </linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF8EB"/>
+      <stop offset="100%" stop-color="#FFE4B5"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#5B4636" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <rect width="480" height="270" fill="url(#bg)"/>
+
+  <!-- Toy Sorting Board -->
+  <g filter="url(#sh)" transform="translate(52, 42)">
+    <rect width="376" height="196" rx="34" fill="url(#board)" stroke="#FFFFFF" stroke-width="5"/>
+    <rect x="14" y="14" width="348" height="168" rx="24" fill="#FFFDF8" opacity="0.65"/>
+
+    <!-- Recessed Slots Row -->
+    <!-- Slot 1: Circle -->
+    <g transform="translate(64, 96)">
+      <circle cx="0" cy="0" r="36" fill="#F2D7EE" stroke="#E0A9D5" stroke-width="3" stroke-dasharray="6 4"/>
+      <!-- 3D Toy Circle fitting in! -->
+      <g transform="translate(-8, -14)">
+        <circle cx="0" cy="6" r="32" fill="#E64A7A"/>
+        <circle cx="0" cy="0" r="32" fill="#FF7B9C" stroke="#FFF" stroke-width="2.5"/>
+        <ellipse cx="-10" cy="-12" rx="10" ry="6" transform="rotate(-25 -10 -12)" fill="#FFFFFF" opacity="0.45"/>
+        <!-- Cute Smile -->
+        <circle cx="-9" cy="-3" r="3" fill="#4A293E"/>
+        <circle cx="9" cy="-3" r="3" fill="#4A293E"/>
+        <path d="M -6 7 Q 0 13 6 7" fill="none" stroke="#4A293E" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <!-- Slot 2: Star (Center Hero floating into slot) -->
+    <g transform="translate(188, 96)">
+      <polygon points="0,-40 12,-14 40,-10 20,10 25,38 0,25 -25,38 -20,10 -40,-10 -12,-14" fill="#FFE8A3" stroke="#F4C244" stroke-width="3" stroke-dasharray="6 4"/>
+      <g transform="translate(0, -18) rotate(-8)">
+        <polygon points="0,-38 11,-13 38,-9 18,10 23,36 0,24 -23,36 -18,10 -38,-9 -11,-13" fill="#FFB300" transform="translate(0, 6)"/>
+        <polygon points="0,-38 11,-13 38,-9 18,10 23,36 0,24 -23,36 -18,10 -38,-9 -11,-13" fill="#FFD166" stroke="#FFFFFF" stroke-width="3"/>
+        <circle cx="-8" cy="-2" r="3" fill="#4A293E"/>
+        <circle cx="8" cy="-2" r="3" fill="#4A293E"/>
+        <path d="M -5 7 Q 0 12 5 7" fill="none" stroke="#4A293E" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <!-- Slot 3: Triangle -->
+    <g transform="translate(312, 98)">
+      <polygon points="0,-34 36,28 -36,28" fill="#C7F9E8" stroke="#5DD9B2" stroke-width="3" stroke-dasharray="6 4"/>
+      <g transform="translate(8, -10) rotate(6)">
+        <polygon points="0,-33 35,26 -35,26" fill="#05A87D" transform="translate(0, 5)"/>
+        <polygon points="0,-33 35,26 -35,26" fill="#06D6A0" stroke="#FFFFFF" stroke-width="2.8" stroke-linejoin="round"/>
+        <circle cx="-7" cy="4" r="2.8" fill="#183A37"/>
+        <circle cx="7" cy="4" r="2.8" fill="#183A37"/>
+        <path d="M -5 12 Q 0 17 5 12" fill="none" stroke="#183A37" stroke-width="2.3" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- Floating Mini Diamond & Heart Gems -->
+  <g filter="url(#sh)">
+    <polygon points="48,54 64,72 48,90 32,72" fill="#8338EC" stroke="#FFF" stroke-width="2.5"/>
+    <path d="M 432 46 C 432 36 414 36 414 50 C 414 64 432 76 432 76 C 432 76 450 64 450 50 C 450 36 432 36 432 46 Z" fill="#EF476F" stroke="#FFF" stroke-width="2.5"/>
+  </g>
+  <circle cx="42" cy="212" r="7" fill="#118AB2"/>
+  <circle cx="440" cy="218" r="6" fill="#FFD166"/>
+</svg>

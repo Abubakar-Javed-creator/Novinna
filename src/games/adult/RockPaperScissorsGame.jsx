@@ -1,25 +1,20 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { GameShell } from '../../components/games/GameShell';
 import { playSound } from '../../utils/soundEffects';
 import { usePlayer } from '../../hooks/usePlayer';
-import { 
-  createRoom, 
-  joinRoom, 
-  subscribeToRoom, 
-  updateGameState, 
-  leaveRoom,
-  requestRematch
+import { useMultiplayerRoom } from '../../hooks/useMultiplayerRoom';
+import { MultiplayerRoomBar } from '../../components/games/MultiplayerRoomBar';
+import {
+  updateGameState,
+  requestRematch,
+  determineMyRole,
 } from '../../services/firebase/multiplayerService';
-import { 
-  Users, 
-  Bot, 
-  RotateCcw, 
-  Copy, 
-  Check, 
-  Sparkles, 
-  Trophy, 
+import {
+  Users,
+  Bot,
+  RotateCcw,
+  Trophy,
   Flame,
-  ShieldAlert
 } from 'lucide-react';
 
 const CHOICES = [
@@ -49,52 +44,79 @@ export const RockPaperScissorsGame = ({ initialRoomCode }) => {
   const [isRevealing, setIsRevealing] = useState(false);
   const [scores, setScores] = useState({ player: 0, opponent: 0 });
   const [currentRound, setCurrentRound] = useState(1);
-  const [matchWinner, setMatchWinner] = useState(null); // 'player' | 'opponent' | null
+  const [matchWinner, setMatchWinner] = useState(null); // 'player' | 'opponent' | 'host' | 'guest' | null
   const [winStreak, setWinStreak] = useState(0);
-
-  // Online Multiplayer State
-  const [roomCode, setRoomCode] = useState(initialRoomCode || null);
-  const [roomData, setRoomData] = useState(null);
-  const [myRole, setMyRole] = useState(initialRoomCode ? 'guest' : 'host');
-  const [inputCode, setInputCode] = useState('');
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [onlineError, setOnlineError] = useState('');
   const [onlineChoices, setOnlineChoices] = useState({ host: null, guest: null });
 
-  // Subscribe to room updates if in online room
-  useEffect(() => {
-    if (!roomCode) return;
+  const handleRoomUpdate = useCallback((data) => {
+    if (!data?.gameState) return;
+    const gs = data.gameState;
+    const role = determineMyRole(data, data.roomCode);
 
-    const unsubscribe = subscribeToRoom(roomCode, (data) => {
-      if (!data) return;
-      setRoomData(data);
-      if (data.gameState) {
-        const gs = data.gameState;
-        setScores(gs.scores || { player: 0, opponent: 0 });
-        setCurrentRound(gs.currentRound || 1);
-        setMatchWinner(gs.matchWinner || null);
-        setOnlineChoices(gs.choices || { host: null, guest: null });
+    setPlayMode('online');
+    setScores(gs.scores || { player: 0, opponent: 0 });
+    setCurrentRound(gs.currentRound || 1);
+    setMatchWinner(gs.matchWinner || null);
+    setOnlineChoices(gs.choices || { host: null, guest: null });
 
-        if (gs.revealed) {
-          setPlayerChoice(myRole === 'host' ? gs.choices.host : gs.choices.guest);
-          setOpponentChoice(myRole === 'host' ? gs.choices.guest : gs.choices.host);
-          setRoundResult(gs.roundResult ? (myRole === 'host' ? gs.roundResult : (gs.roundResult === 'win' ? 'lose' : gs.roundResult === 'lose' ? 'win' : 'draw')) : null);
-          setIsRevealing(false);
-        } else {
-          // Reset choices display for new round
-          if (!gs.choices[myRole]) {
-            setPlayerChoice(null);
-            setOpponentChoice(null);
-            setRoundResult(null);
-          }
-        }
-      }
-    });
+    if (gs.revealed) {
+      setPlayerChoice(role === 'host' ? gs.choices.host : gs.choices.guest);
+      setOpponentChoice(role === 'host' ? gs.choices.guest : gs.choices.host);
+      setRoundResult(
+        gs.roundResult
+          ? role === 'host'
+            ? gs.roundResult
+            : gs.roundResult === 'win'
+            ? 'lose'
+            : gs.roundResult === 'lose'
+            ? 'win'
+            : 'draw'
+          : null
+      );
+      setIsRevealing(false);
+    } else if (!gs.choices?.[role]) {
+      setPlayerChoice(null);
+      setOpponentChoice(null);
+      setRoundResult(null);
+    }
+  }, []);
 
-    return () => {
-      if (unsubscribe) unsubscribe();
-    };
-  }, [roomCode, myRole]);
+  const handleExitedReset = useCallback(() => {
+    setPlayMode('bot');
+    setPlayerChoice(null);
+    setOpponentChoice(null);
+    setRoundResult(null);
+    setScores({ player: 0, opponent: 0 });
+    setCurrentRound(1);
+    setMatchWinner(null);
+    setIsRevealing(false);
+    setOnlineChoices({ host: null, guest: null });
+  }, []);
+
+  const {
+    roomCode,
+    roomData,
+    myRole,
+    inputCode,
+    setInputCode,
+    isConnecting,
+    onlineError,
+    copiedCode,
+    copiedLink,
+    isGuestReady,
+    handleCreateOnlineRoom,
+    handleJoinOnlineRoom,
+    handleExitRoom,
+    handleCopyCode,
+    handleCopyInviteLink,
+  } = useMultiplayerRoom({
+    gameId: 'rock-paper-scissors',
+    initialRoomCode,
+    activeProfile,
+    defaultLocalRole: 'host',
+    onRoomUpdate: handleRoomUpdate,
+    onExitedRoom: handleExitedReset,
+  });
 
   // Handle Player Making a Choice
   const handleMakeChoice = (choiceId) => {
@@ -141,6 +163,7 @@ export const RockPaperScissorsGame = ({ initialRoomCode }) => {
         }
       }, 550);
     } else if (playMode === 'online' && roomCode) {
+      if (!isGuestReady) return;
       // Send choice to online room
       const updatedChoices = {
         ...onlineChoices,
@@ -224,66 +247,12 @@ export const RockPaperScissorsGame = ({ initialRoomCode }) => {
     }
   };
 
-  // Online Room Handlers
-  const handleCreateRoom = async () => {
-    try {
-      setOnlineError('');
-      const newRoom = await createRoom('rock-paper-scissors', activeProfile, {
-        choices: { host: null, guest: null },
-        revealed: false,
-        roundResult: null,
-        scores: { player: 0, opponent: 0 },
-        currentRound: 1,
-        matchWinner: null,
-      });
-      setRoomCode(newRoom.roomCode);
-      setMyRole('host');
-      setPlayMode('online');
-      setRoomData(newRoom);
-      playSound('success');
-    } catch (err) {
-      setOnlineError(err.message);
-    }
-  };
-
-  const handleJoinRoom = async (e) => {
-    e.preventDefault();
-    if (!inputCode.trim()) return;
-    try {
-      setOnlineError('');
-      const joined = await joinRoom(inputCode, activeProfile);
-      setRoomCode(joined.roomCode);
-      setMyRole(joined.host.profileId === activeProfile.id ? 'host' : 'guest');
-      setPlayMode('online');
-      setRoomData(joined);
-      playSound('success');
-    } catch (err) {
-      setOnlineError(err.message);
-    }
-  };
-
-  const handleExitRoom = async () => {
-    if (roomCode) {
-      leaveRoom(roomCode, myRole).catch(() => {});
-    }
-    setRoomCode(null);
-    setPlayMode('bot');
-    setMyRole('host');
-    handleRestart();
-  };
-
-  const handleCopyCode = () => {
-    if (roomCode) {
-      navigator.clipboard.writeText(roomCode);
-      setCopiedCode(true);
-      setTimeout(() => setCopiedCode(false), 2000);
-      playSound('pop');
-    }
-  };
-
   const opponentName = playMode === 'online'
-    ? (myRole === 'host' ? roomData?.guest?.nickname || 'Waiting Guest...' : roomData?.host?.nickname || 'Host')
+    ? (myRole === 'host' ? roomData?.guest?.nickname || 'Waiting Player 2...' : roomData?.host?.nickname || 'Host')
     : 'Novinna AI';
+
+  const displayMyScore = playMode === 'online' && myRole === 'guest' ? scores.opponent : scores.player;
+  const displayOppScore = playMode === 'online' && myRole === 'guest' ? scores.player : scores.opponent;
 
   return (
     <GameShell
@@ -293,6 +262,8 @@ export const RockPaperScissorsGame = ({ initialRoomCode }) => {
       turnInfo={
         matchWinner
           ? (matchWinner === 'player' || (playMode === 'online' && matchWinner === myRole) ? '🏆 You Won the Match!' : 'Opponent Won the Match!')
+          : playMode === 'online' && roomCode && !isGuestReady
+          ? 'Waiting for Player 2 to join...'
           : isRevealing
           ? 'Deciding...'
           : playerChoice && !opponentChoice && playMode === 'online'
@@ -304,17 +275,20 @@ export const RockPaperScissorsGame = ({ initialRoomCode }) => {
       <div className="d-flex flex-column align-items-center gap-4 w-100" style={{ maxWidth: '580px' }}>
         
         {/* Mode Selector & Room Controls Bar */}
-        <div className="w-100 p-3 midnight-card rounded-4 border border-primary border-opacity-25 d-flex flex-column gap-2">
-          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div className="w-100 d-flex flex-column gap-2">
+          <div className="w-100 p-3 midnight-card rounded-4 border border-primary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div className="d-flex gap-2">
               <button
-                onClick={() => { setPlayMode('bot'); if (roomCode) handleExitRoom(); }}
+                onClick={() => {
+                  setPlayMode('bot');
+                  if (roomCode) handleExitRoom();
+                }}
                 className={`btn btn-sm ${playMode === 'bot' ? 'btn-midnight-primary' : 'btn-midnight-secondary'}`}
               >
                 <Bot size={15} /> vs AI (Instant)
               </button>
               <button
-                onClick={() => { if (!roomCode) handleCreateRoom(); }}
+                onClick={() => setPlayMode('online')}
                 className={`btn btn-sm ${playMode === 'online' ? 'btn-midnight-primary' : 'btn-midnight-secondary'}`}
               >
                 <Users size={15} /> Online Match
@@ -337,48 +311,36 @@ export const RockPaperScissorsGame = ({ initialRoomCode }) => {
             </div>
           </div>
 
-          {/* Join / Share Room Bar */}
-          {!roomCode && playMode === 'online' && (
-            <div className="pt-2 border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-              <button onClick={handleCreateRoom} className="btn-midnight-primary py-1 px-3 small">
-                Host New Room
-              </button>
-              <form onSubmit={handleJoinRoom} className="d-flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Enter 6-char code"
-                  maxLength={6}
-                  value={inputCode}
-                  onChange={(e) => setInputCode(e.target.value.toUpperCase())}
-                  className="form-control form-control-sm text-center fw-bold text-uppercase"
-                  style={{ backgroundColor: 'rgba(7, 21, 47, 0.8)', color: '#FFF', maxWidth: '160px' }}
-                />
-                <button type="submit" className="btn btn-sm btn-midnight-secondary px-3">
-                  Join
-                </button>
-              </form>
-            </div>
+          {(playMode === 'online' || roomCode) && (
+            <MultiplayerRoomBar
+              roomCode={roomCode}
+              roomData={roomData}
+              myRole={myRole}
+              inputCode={inputCode}
+              setInputCode={setInputCode}
+              isConnecting={isConnecting}
+              onlineError={onlineError}
+              copiedCode={copiedCode}
+              copiedLink={copiedLink}
+              onCreateRoom={() =>
+                handleCreateOnlineRoom({
+                  choices: { host: null, guest: null },
+                  revealed: false,
+                  roundResult: null,
+                  scores: { player: 0, opponent: 0 },
+                  currentRound: 1,
+                  matchWinner: null,
+                })
+              }
+              onJoinRoom={handleJoinOnlineRoom}
+              onExitRoom={handleExitRoom}
+              onCopyCode={handleCopyCode}
+              onCopyInviteLink={handleCopyInviteLink}
+              hostLabel="P1"
+              guestLabel="P2"
+              hostButtonText="Host Online Room"
+            />
           )}
-
-          {roomCode && (
-            <div className="pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
-              <div className="d-flex align-items-center gap-2">
-                <span className="small text-white">Room: <strong className="text-primary">{roomCode}</strong></span>
-                <button
-                  onClick={handleCopyCode}
-                  className="btn btn-sm py-0 px-2 btn-midnight-secondary text-primary"
-                  title="Copy Code"
-                >
-                  {copiedCode ? <Check size={14} /> : <Copy size={14} />}
-                </button>
-              </div>
-              <button onClick={handleExitRoom} className="btn btn-sm btn-outline-danger py-0 px-2">
-                Exit Room
-              </button>
-            </div>
-          )}
-
-          {onlineError && <div className="text-danger small">{onlineError}</div>}
         </div>
 
         {/* Scoreboard Cards */}
@@ -389,7 +351,7 @@ export const RockPaperScissorsGame = ({ initialRoomCode }) => {
             style={{ border: '2px solid rgba(57, 139, 255, 0.4)', background: 'rgba(13, 32, 66, 0.85)' }}
           >
             <div className="small text-secondary mb-1">{activeProfile?.nickname || 'You'}</div>
-            <div className="display-6 fw-bold text-white mb-1">{scores.player}</div>
+            <div className="display-6 fw-bold text-white mb-1">{displayMyScore}</div>
             {winStreak > 1 && (
               <span className="badge rounded-pill bg-primary bg-opacity-25 text-info small">
                 <Flame size={12} className="me-1" /> {winStreak} Streak!
@@ -408,7 +370,7 @@ export const RockPaperScissorsGame = ({ initialRoomCode }) => {
             style={{ border: '2px solid rgba(255, 107, 157, 0.4)', background: 'rgba(13, 32, 66, 0.85)' }}
           >
             <div className="small text-secondary mb-1">{opponentName}</div>
-            <div className="display-6 fw-bold mb-1" style={{ color: '#FF6B9D' }}>{scores.opponent}</div>
+            <div className="display-6 fw-bold mb-1" style={{ color: '#FF6B9D' }}>{displayOppScore}</div>
             <span className="badge rounded-pill bg-danger bg-opacity-10 text-danger-emphasis small">
               {playMode === 'bot' ? 'Computer' : 'Challenger'}
             </span>
@@ -440,7 +402,7 @@ export const RockPaperScissorsGame = ({ initialRoomCode }) => {
                   : `${opponentName} Won the Match!`}
               </h3>
               <p className="text-secondary small mb-3">
-                Final Score: {scores.player} - {scores.opponent}
+                Final Score: {displayMyScore} - {displayOppScore}
               </p>
               <button onClick={handleRestart} className="btn-midnight-primary py-2 px-4">
                 <RotateCcw size={16} /> Play Again
@@ -524,7 +486,7 @@ export const RockPaperScissorsGame = ({ initialRoomCode }) => {
                   <button
                     key={choice.id}
                     onClick={() => handleMakeChoice(choice.id)}
-                    disabled={isRevealing || (playMode === 'online' && playerChoice !== null)}
+                    disabled={isRevealing || (playMode === 'online' && (playerChoice !== null || !isGuestReady))}
                     className="btn midnight-card d-flex flex-column align-items-center p-3 border-0 transition-fast"
                     style={{
                       flex: 1,

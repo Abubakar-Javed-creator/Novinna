@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#051126"/>
+      <stop offset="50%" stop-color="#0C214A"/>
+      <stop offset="100%" stop-color="#133168"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="480" height="270" fill="url(#bg)"/>
+
+  <!-- Versus Lightning Arcs -->
+  <path d="M 190 135 L 222 110 L 210 135 L 258 100 L 238 138 L 288 135" fill="none" stroke="#00E5FF" stroke-width="2.5" opacity="0.65" filter="url(#glow)"/>
+
+  <!-- Left Token: Rock (Electric Fist Hexagon) -->
+  <g transform="translate(105, 135)" filter="url(#glow)">
+    <circle r="54" fill="#0B2046" stroke="#00E5FF" stroke-width="3"/>
+    <circle r="44" fill="#0E2C5E" stroke="#398BFF" stroke-opacity="0.4" stroke-width="1.5"/>
+    <!-- Stylized Polygon Rock / Fist Emblem -->
+    <polygon points="0,-24 22,-10 18,18 -18,18 -22,-10" fill="#1D6BE0" stroke="#00E5FF" stroke-width="2.5"/>
+    <polygon points="0,-24 22,-10 0,-2 -22,-10" fill="#59B7FF" opacity="0.6"/>
+  </g>
+
+  <!-- Top Center Token: Paper (Glowing Hologram Sheet) -->
+  <g transform="translate(240, 74)" filter="url(#glow)">
+    <circle r="42" fill="#0B2046" stroke="#A9D1FF" stroke-width="2.5"/>
+    <rect x="-15" y="-20" width="30" height="38" rx="4" fill="#153E82" stroke="#A9D1FF" stroke-width="2.2"/>
+    <line x1="-8" y1="-8" x2="8" y2="-8" stroke="#00E5FF" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="-8" y1="1" x2="8" y2="1" stroke="#00E5FF" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="-8" y1="10" x2="4" y2="10" stroke="#00E5FF" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Right Token: Scissors (Cyber Blades) -->
+  <g transform="translate(375, 135)" filter="url(#glow)">
+    <circle r="54" fill="#0B2046" stroke="#FF4E78" stroke-width="3"/>
+    <circle r="44" fill="#21183D" stroke="#FF4E78" stroke-opacity="0.4" stroke-width="1.5"/>
+    <!-- Blades -->
+    <line x1="-18" y1="-22" x2="18" y2="14" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="18" y1="-22" x2="-18" y2="14" stroke="#FF85A6" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="-16" cy="18" r="8" fill="none" stroke="#FF4E78" stroke-width="3.5"/>
+    <circle cx="16" cy="18" r="8" fill="none" stroke="#FF4E78" stroke-width="3.5"/>
+  </g>
+
+  <!-- Bottom VS Badge -->
+  <g transform="translate(240, 206)" filter="url(#glow)">
+    <rect x="-32" y="-16" width="64" height="32" rx="16" fill="#0E2C5E" stroke="#00E5FF" stroke-width="2"/>
+    <text x="0" y="6" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="700" font-size="16" fill="#FFFFFF" letter-spacing="2">VS</text>
+  </g>
+</svg>

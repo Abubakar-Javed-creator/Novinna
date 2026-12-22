@@ -1,24 +1,15 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { GameShell } from '../../components/games/GameShell';
 import { playSound } from '../../utils/soundEffects';
 import { usePlayer } from '../../hooks/usePlayer';
-import { 
-  createRoom, 
-  joinRoom, 
-  subscribeToRoom, 
-  updateGameState, 
-  leaveRoom,
-  requestRematch
-} from '../../services/firebase/multiplayerService';
-import { 
-  Users, 
-  Bot, 
-  RotateCcw, 
-  Copy, 
-  Check, 
-  Sparkles, 
-  Trophy, 
-  HelpCircle
+import { useMultiplayerRoom } from '../../hooks/useMultiplayerRoom';
+import { MultiplayerRoomBar } from '../../components/games/MultiplayerRoomBar';
+import { updateGameState, requestRematch } from '../../services/firebase/multiplayerService';
+import {
+  Users,
+  Bot,
+  RotateCcw,
+  Trophy,
 } from 'lucide-react';
 
 /* 
@@ -73,36 +64,52 @@ export const DotsAndBoxesGame = ({ initialRoomCode }) => {
   const [winner, setWinner] = useState(null); // 'p1' | 'p2' | 'draw' | null
   const [hoveredLine, setHoveredLine] = useState(null); // { type: 'h'|'v', r, c }
 
-  // Online Multiplayer State
-  const [roomCode, setRoomCode] = useState(initialRoomCode || null);
-  const [roomData, setRoomData] = useState(null);
-  const [myRole, setMyRole] = useState(initialRoomCode ? 'guest' : 'host');
-  const [inputCode, setInputCode] = useState('');
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [onlineError, setOnlineError] = useState('');
+  const handleRoomUpdate = useCallback((data) => {
+    if (!data?.gameState) return;
+    const gs = data.gameState;
+    setPlayMode('online');
+    if (gs.hLines) setHLines(gs.hLines);
+    if (gs.vLines) setVLines(gs.vLines);
+    if (gs.boxes) setBoxes(gs.boxes);
+    if (gs.currentTurn) setCurrentTurn(gs.currentTurn);
+    if (gs.scores) setScores(gs.scores);
+    if (gs.winner !== undefined) setWinner(gs.winner);
+  }, []);
 
-  // Subscribe to room updates if in online room
-  useEffect(() => {
-    if (!roomCode) return;
+  const handleExitedReset = useCallback(() => {
+    setPlayMode('bot');
+    setHLines(makeMatrix(DOTS_COUNT, GRID_BOXES, false));
+    setVLines(makeMatrix(GRID_BOXES, DOTS_COUNT, false));
+    setBoxes(makeMatrix(GRID_BOXES, GRID_BOXES, null));
+    setScores({ p1: 0, p2: 0 });
+    setCurrentTurn('p1');
+    setWinner(null);
+  }, []);
 
-    const unsubscribe = subscribeToRoom(roomCode, (data) => {
-      if (!data) return;
-      setRoomData(data);
-      if (data.gameState) {
-        const gs = data.gameState;
-        if (gs.hLines) setHLines(gs.hLines);
-        if (gs.vLines) setVLines(gs.vLines);
-        if (gs.boxes) setBoxes(gs.boxes);
-        if (gs.currentTurn) setCurrentTurn(gs.currentTurn);
-        if (gs.scores) setScores(gs.scores);
-        if (gs.winner !== undefined) setWinner(gs.winner);
-      }
-    });
-
-    return () => {
-      if (unsubscribe) unsubscribe();
-    };
-  }, [roomCode]);
+  const {
+    roomCode,
+    roomData,
+    myRole,
+    inputCode,
+    setInputCode,
+    isConnecting,
+    onlineError,
+    copiedCode,
+    copiedLink,
+    isGuestReady,
+    handleCreateOnlineRoom,
+    handleJoinOnlineRoom,
+    handleExitRoom,
+    handleCopyCode,
+    handleCopyInviteLink,
+  } = useMultiplayerRoom({
+    gameId: 'dots-and-boxes',
+    initialRoomCode,
+    activeProfile,
+    defaultLocalRole: 'host',
+    onRoomUpdate: handleRoomUpdate,
+    onExitedRoom: handleExitedReset,
+  });
 
   // Execute a line placement
   const applyLineMove = useCallback((type, r, c, activePlayer, currentH, currentV, currentB, currentS) => {
@@ -256,6 +263,7 @@ export const DotsAndBoxesGame = ({ initialRoomCode }) => {
 
     // Check turn permissions in Online Mode
     if (playMode === 'online') {
+      if (!isGuestReady) return;
       if (myRole === 'host' && currentTurn !== 'p1') return;
       if (myRole === 'guest' && currentTurn !== 'p2') return;
     } else if (playMode === 'bot') {
@@ -312,69 +320,18 @@ export const DotsAndBoxesGame = ({ initialRoomCode }) => {
     }
   };
 
-  // Online Room Handlers
-  const handleCreateRoom = async () => {
-    try {
-      setOnlineError('');
-      const newRoom = await createRoom('dots-and-boxes', activeProfile, {
-        hLines: makeMatrix(DOTS_COUNT, GRID_BOXES, false),
-        vLines: makeMatrix(GRID_BOXES, DOTS_COUNT, false),
-        boxes: makeMatrix(GRID_BOXES, GRID_BOXES, null),
-        scores: { p1: 0, p2: 0 },
-        currentTurn: 'p1',
-        winner: null,
-      });
-      setRoomCode(newRoom.roomCode);
-      setMyRole('host');
-      setPlayMode('online');
-      setRoomData(newRoom);
-      playSound('success');
-    } catch (err) {
-      setOnlineError(err.message);
-    }
-  };
-
-  const handleJoinRoom = async (e) => {
-    e.preventDefault();
-    if (!inputCode.trim()) return;
-    try {
-      setOnlineError('');
-      const joined = await joinRoom(inputCode, activeProfile);
-      setRoomCode(joined.roomCode);
-      setMyRole(joined.host.profileId === activeProfile.id ? 'host' : 'guest');
-      setPlayMode('online');
-      setRoomData(joined);
-      playSound('success');
-    } catch (err) {
-      setOnlineError(err.message);
-    }
-  };
-
-  const handleExitRoom = async () => {
-    if (roomCode) {
-      leaveRoom(roomCode, myRole).catch(() => {});
-    }
-    setRoomCode(null);
-    setPlayMode('bot');
-    setMyRole('host');
-    handleRestart();
-  };
-
-  const handleCopyCode = () => {
-    if (roomCode) {
-      navigator.clipboard.writeText(roomCode);
-      setCopiedCode(true);
-      setTimeout(() => setCopiedCode(false), 2000);
-      playSound('pop');
-    }
-  };
-
   const isMyTurn = playMode === 'online'
-    ? (myRole === 'host' && currentTurn === 'p1') || (myRole === 'guest' && currentTurn === 'p2')
-    : currentTurn === 'p1';
+    ? isGuestReady && ((myRole === 'host' && currentTurn === 'p1') || (myRole === 'guest' && currentTurn === 'p2'))
+    : playMode === 'bot'
+    ? currentTurn === 'p1'
+    : true;
+
+  const p1Name = playMode === 'online'
+    ? (roomData?.host?.nickname || 'Host')
+    : (activeProfile?.nickname || 'Player 1');
 
   const opponentName = playMode === 'online'
-    ? (myRole === 'host' ? roomData?.guest?.nickname || 'Challenger' : roomData?.host?.nickname || 'Host')
+    ? (roomData?.guest?.nickname || 'Challenger')
     : (playMode === 'bot' ? 'Novinna AI' : 'Player 2');
 
   // SVG Dimension constants
@@ -389,33 +346,41 @@ export const DotsAndBoxesGame = ({ initialRoomCode }) => {
       theme="midnight"
       turnInfo={
         winner
-          ? (winner === 'draw' ? "It's a Draw! 🤝" : (winner === 'p1' ? `${activeProfile?.nickname || 'Player 1'} Wins! 🏆` : `${opponentName} Wins! 🏆`))
+          ? (winner === 'draw' ? "It's a Draw! 🤝" : (winner === 'p1' ? `${p1Name} Wins! 🏆` : `${opponentName} Wins! 🏆`))
+          : playMode === 'online' && roomCode && !isGuestReady
+          ? 'Waiting for Player 2 to join...'
           : isMyTurn
           ? 'Your Turn — Draw a line!'
-          : `Waiting for ${opponentName}...`
+          : `Waiting for ${playMode === 'online' ? (myRole === 'host' ? opponentName : p1Name) : opponentName}...`
       }
       onRestart={handleRestart}
     >
       <div className="d-flex flex-column align-items-center gap-4 w-100" style={{ maxWidth: '580px' }}>
         
         {/* Mode Selector & Room Controls Bar */}
-        <div className="w-100 p-3 midnight-card rounded-4 border border-primary border-opacity-25 d-flex flex-column gap-2">
-          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div className="w-100 d-flex flex-column gap-2">
+          <div className="w-100 p-3 midnight-card rounded-4 border border-primary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div className="d-flex flex-wrap gap-2">
               <button
-                onClick={() => { setPlayMode('bot'); if (roomCode) handleExitRoom(); }}
+                onClick={() => {
+                  setPlayMode('bot');
+                  if (roomCode) handleExitRoom();
+                }}
                 className={`btn btn-sm ${playMode === 'bot' ? 'btn-midnight-primary' : 'btn-midnight-secondary'}`}
               >
                 <Bot size={15} /> vs AI (Instant)
               </button>
               <button
-                onClick={() => { setPlayMode('local2p'); if (roomCode) handleExitRoom(); }}
+                onClick={() => {
+                  setPlayMode('local2p');
+                  if (roomCode) handleExitRoom();
+                }}
                 className={`btn btn-sm ${playMode === 'local2p' ? 'btn-midnight-primary' : 'btn-midnight-secondary'}`}
               >
                 Pass & Play
               </button>
               <button
-                onClick={() => { if (!roomCode) handleCreateRoom(); }}
+                onClick={() => setPlayMode('online')}
                 className={`btn btn-sm ${playMode === 'online' ? 'btn-midnight-primary' : 'btn-midnight-secondary'}`}
               >
                 <Users size={15} /> Online Match
@@ -427,48 +392,36 @@ export const DotsAndBoxesGame = ({ initialRoomCode }) => {
             </span>
           </div>
 
-          {/* Join / Share Room Bar */}
-          {!roomCode && playMode === 'online' && (
-            <div className="pt-2 border-top border-secondary border-opacity-25 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-              <button onClick={handleCreateRoom} className="btn-midnight-primary py-1 px-3 small">
-                Host New Room
-              </button>
-              <form onSubmit={handleJoinRoom} className="d-flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Enter 6-char code"
-                  maxLength={6}
-                  value={inputCode}
-                  onChange={(e) => setInputCode(e.target.value.toUpperCase())}
-                  className="form-control form-control-sm text-center fw-bold text-uppercase"
-                  style={{ backgroundColor: 'rgba(7, 21, 47, 0.8)', color: '#FFF', maxWidth: '160px' }}
-                />
-                <button type="submit" className="btn btn-sm btn-midnight-secondary px-3">
-                  Join
-                </button>
-              </form>
-            </div>
+          {(playMode === 'online' || roomCode) && (
+            <MultiplayerRoomBar
+              roomCode={roomCode}
+              roomData={roomData}
+              myRole={myRole}
+              inputCode={inputCode}
+              setInputCode={setInputCode}
+              isConnecting={isConnecting}
+              onlineError={onlineError}
+              copiedCode={copiedCode}
+              copiedLink={copiedLink}
+              onCreateRoom={() =>
+                handleCreateOnlineRoom({
+                  hLines: makeMatrix(DOTS_COUNT, GRID_BOXES, false),
+                  vLines: makeMatrix(GRID_BOXES, DOTS_COUNT, false),
+                  boxes: makeMatrix(GRID_BOXES, GRID_BOXES, null),
+                  scores: { p1: 0, p2: 0 },
+                  currentTurn: 'p1',
+                  winner: null,
+                })
+              }
+              onJoinRoom={handleJoinOnlineRoom}
+              onExitRoom={handleExitRoom}
+              onCopyCode={handleCopyCode}
+              onCopyInviteLink={handleCopyInviteLink}
+              hostLabel="P1 ◆"
+              guestLabel="P2 ◇"
+              hostButtonText="Host Online Room"
+            />
           )}
-
-          {roomCode && (
-            <div className="pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
-              <div className="d-flex align-items-center gap-2">
-                <span className="small text-white">Room: <strong className="text-primary">{roomCode}</strong></span>
-                <button
-                  onClick={handleCopyCode}
-                  className="btn btn-sm py-0 px-2 btn-midnight-secondary text-primary"
-                  title="Copy Code"
-                >
-                  {copiedCode ? <Check size={14} /> : <Copy size={14} />}
-                </button>
-              </div>
-              <button onClick={handleExitRoom} className="btn btn-sm btn-outline-danger py-0 px-2">
-                Exit Room
-              </button>
-            </div>
-          )}
-
-          {onlineError && <div className="text-danger small">{onlineError}</div>}
         </div>
 
         {/* Scoreboard Cards */}
@@ -482,10 +435,10 @@ export const DotsAndBoxesGame = ({ initialRoomCode }) => {
               background: 'rgba(13, 32, 66, 0.85)' 
             }}
           >
-            <div className="small fw-semibold text-primary mb-1">{activeProfile?.nickname || 'Player 1'}</div>
+            <div className="small fw-semibold text-primary mb-1">{p1Name}</div>
             <div className="display-6 fw-bold text-white mb-1">{scores.p1}</div>
             <span className="badge rounded-pill bg-primary bg-opacity-25 text-primary small">
-              {currentTurn === 'p1' && !winner ? '● Your Turn' : 'Boxes'}
+              {currentTurn === 'p1' && !winner ? '● Turn' : 'Boxes'}
             </span>
           </div>
 
@@ -685,7 +638,7 @@ export const DotsAndBoxesGame = ({ initialRoomCode }) => {
               <h3 className="text-white fw-bold mb-1">
                 {winner === 'draw' 
                   ? "It's a Tie Game!" 
-                  : (winner === 'p1' ? `${activeProfile?.nickname || 'Player 1'} Won!` : `${opponentName} Won!`)}
+                  : (winner === 'p1' ? `${p1Name} Won!` : `${opponentName} Won!`)}
               </h3>
               <p className="text-secondary small mb-3">
                 Final Score: {scores.p1} - {scores.p2}

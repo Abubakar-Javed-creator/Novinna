@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E2857"/>
+      <stop offset="100%" stop-color="#1E52A8"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#bg)" stroke="#398BFF" stroke-opacity="0.55" stroke-width="3"/>
+  <rect x="20" y="24" width="88" height="80" rx="14" fill="#091936" stroke="#398BFF" stroke-width="2"/>
+  <g filter="url(#glow)">
+    <circle cx="40" cy="84" r="10" fill="#00E5FF"/>
+    <circle cx="64" cy="64" r="10" fill="#00E5FF"/>
+    <circle cx="88" cy="44" r="10" fill="#00E5FF"/>
+    <circle cx="64" cy="84" r="10" fill="#FF6B9D"/>
+    <circle cx="88" cy="84" r="10" fill="#FF6B9D"/>
+    <circle cx="40" cy="44" r="10" fill="#132B54"/>
+    <circle cx="64" cy="44" r="10" fill="#132B54"/>
+    <circle cx="88" cy="64" r="10" fill="#132B54"/>
+    <circle cx="40" cy="64" r="10" fill="#FF6B9D"/>
+  </g>
+</svg>

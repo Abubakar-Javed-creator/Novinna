@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6DD5FA"/>
+      <stop offset="50%" stop-color="#D4BBFF"/>
+      <stop offset="100%" stop-color="#FFD1E8"/>
+    </linearGradient>
+    <radialGradient id="bPink" cx="0.32" cy="0.3" r="0.68">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#FF9AC8" stop-opacity="0.45"/>
+      <stop offset="88%" stop-color="#FF4081" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    </radialGradient>
+    <radialGradient id="bCyan" cx="0.32" cy="0.3" r="0.68">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#80EEFF" stop-opacity="0.45"/>
+      <stop offset="88%" stop-color="#00B4D8" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    </radialGradient>
+    <radialGradient id="bGold" cx="0.32" cy="0.3" r="0.68">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#FFE680" stop-opacity="0.45"/>
+      <stop offset="88%" stop-color="#FF9E00" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    </radialGradient>
+    <radialGradient id="bPurple" cx="0.32" cy="0.3" r="0.68">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#D1A6FF" stop-opacity="0.45"/>
+      <stop offset="88%" stop-color="#7C4DFF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="480" height="270" fill="url(#bg)"/>
+
+  <!-- Fluffy Clouds -->
+  <g fill="#FFFFFF" opacity="0.55">
+    <ellipse cx="95" cy="238" rx="70" ry="28"/>
+    <ellipse cx="145" cy="232" rx="50" ry="26"/>
+    <ellipse cx="375" cy="242" rx="80" ry="30"/>
+    <ellipse cx="425" cy="230" rx="52" ry="28"/>
+  </g>
+
+  <!-- Big Hero Bubble (Center Cyan) -->
+  <g transform="translate(238, 126)">
+    <circle cx="0" cy="0" r="62" fill="url(#bCyan)" stroke="#FFFFFF" stroke-width="3"/>
+    <ellipse cx="-22" cy="-24" rx="18" ry="9" transform="rotate(-35 -22 -24)" fill="#FFFFFF" opacity="0.88"/>
+    <circle cx="24" cy="28" r="5" fill="#FFFFFF" opacity="0.75"/>
+    <!-- Cute happy face inside big bubble -->
+    <circle cx="-14" cy="-2" r="4" fill="#184E77"/>
+    <circle cx="14" cy="-2" r="4" fill="#184E77"/>
+    <path d="M -8 10 Q 0 18 8 10" fill="none" stroke="#184E77" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Pink Bubble (Left) -->
+  <g transform="translate(110, 146)">
+    <circle cx="0" cy="0" r="46" fill="url(#bPink)" stroke="#FFFFFF" stroke-width="2.5"/>
+    <ellipse cx="-16" cy="-18" rx="13" ry="6.5" transform="rotate(-35 -16 -18)" fill="#FFFFFF" opacity="0.88"/>
+    <circle cx="18" cy="20" r="4" fill="#FFFFFF" opacity="0.7"/>
+  </g>
+
+  <!-- Purple Bubble (Top-Right) -->
+  <g transform="translate(362, 102)">
+    <circle cx="0" cy="0" r="44" fill="url(#bPurple)" stroke="#FFFFFF" stroke-width="2.5"/>
+    <ellipse cx="-15" cy="-16" rx="12" ry="6" transform="rotate(-35 -15 -16)" fill="#FFFFFF" opacity="0.88"/>
+  </g>
+
+  <!-- Gold Bubble (Bottom-Right) -->
+  <g transform="translate(328, 200)">
+    <circle cx="0" cy="0" r="32" fill="url(#bGold)" stroke="#FFFFFF" stroke-width="2.5"/>
+    <ellipse cx="-11" cy="-11" rx="9" ry="4.5" transform="rotate(-35 -11 -11)" fill="#FFFFFF" opacity="0.88"/>
+  </g>
+
+  <!-- Mini Bubbles -->
+  <circle cx="174" cy="54" r="22" fill="url(#bGold)" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="52" cy="74" r="18" fill="url(#bCyan)" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="426" cy="176" r="18" fill="url(#bPink)" stroke="#FFFFFF" stroke-width="2"/>
+
+  <!-- Popping Burst Effect + Sparkles! -->
+  <g transform="translate(292, 54)" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round">
+    <line x1="0" y1="-22" x2="0" y2="-32"/>
+    <line x1="18" y1="-12" x2="27" y2="-18"/>
+    <line x1="20" y1="10" x2="29" y2="14"/>
+    <line x1="-18" y1="-12" x2="-27" y2="-18"/>
+    <line x1="-20" y1="10" x2="-29" y2="14"/>
+    <polygon points="0,-10 3,-3 10,-2 5,3 6,10 0,6 -6,10 -5,3 -10,-2 -3,-3" fill="#FFD166" stroke="none"/>
+  </g>
+
+  <!-- Floating Stars & Confetti -->
+  <path d="M 164 216 L 167 224 L 175 227 L 167 230 L 164 238 L 161 230 L 153 227 L 161 224 Z" fill="#FFFFFF"/>
+  <path d="M 412 44 L 415 51 L 422 54 L 415 57 L 412 64 L 409 57 L 402 54 L 409 51 Z" fill="#FFF176"/>
+</svg>

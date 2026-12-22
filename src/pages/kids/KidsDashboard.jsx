@@ -22,6 +22,8 @@ const KIDS_GAMES = [
     category: 'Puzzle',
     ageGroup: 'Ages 3–8',
     icon: Puzzle,
+    coverImage: '/images/kids/jigsaw-puzzle-cover.svg',
+    appIcon: '/images/kids/jigsaw-puzzle-icon.svg',
   },
   {
     id: 'animal-matching',
@@ -30,6 +32,8 @@ const KIDS_GAMES = [
     category: 'Memory',
     ageGroup: 'Ages 3+',
     icon: Heart,
+    coverImage: '/images/kids/animal-matching-cover.svg',
+    appIcon: '/images/kids/animal-matching-icon.svg',
   },
   {
     id: 'shape-sorter',
@@ -38,6 +42,8 @@ const KIDS_GAMES = [
     category: 'Learning',
     ageGroup: 'Ages 3–5',
     icon: Sparkles,
+    coverImage: '/images/kids/shape-sorter-cover.svg',
+    appIcon: '/images/kids/shape-sorter-icon.svg',
   },
   {
     id: 'coloring-book',
@@ -46,6 +52,8 @@ const KIDS_GAMES = [
     category: 'Creative',
     ageGroup: 'All Ages',
     icon: Palette,
+    coverImage: '/images/kids/coloring-book-cover.svg',
+    appIcon: '/images/kids/coloring-book-icon.svg',
   },
   {
     id: 'bubble-pop',
@@ -54,6 +62,8 @@ const KIDS_GAMES = [
     category: 'Arcade',
     ageGroup: 'Ages 3+',
     icon: CircleDot,
+    coverImage: '/images/kids/bubble-pop-cover.svg',
+    appIcon: '/images/kids/bubble-pop-icon.svg',
   },
   {
     id: 'fruit-catcher',
@@ -62,6 +72,8 @@ const KIDS_GAMES = [
     category: 'Arcade',
     ageGroup: 'Ages 4+',
     icon: Star,
+    coverImage: '/images/kids/fruit-catcher-cover.svg',
+    appIcon: '/images/kids/fruit-catcher-icon.svg',
   },
   {
     id: 'alphabet-adventure',
@@ -70,6 +82,8 @@ const KIDS_GAMES = [
     category: 'Learning',
     ageGroup: 'Ages 4–7',
     icon: Sparkles,
+    coverImage: '/images/kids/alphabet-adventure-cover.svg',
+    appIcon: '/images/kids/alphabet-adventure-icon.svg',
   },
 ];
 
@@ -208,6 +222,8 @@ export const KidsDashboard = () => {
             ageGroup={game.ageGroup}
             theme="kids"
             icon={game.icon}
+            coverImage={game.coverImage}
+            appIcon={game.appIcon}
             onPlay={() => handlePlayGame(game.id)}
           />
         ))}

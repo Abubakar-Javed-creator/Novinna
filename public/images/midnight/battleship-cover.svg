@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#041022"/>
+      <stop offset="100%" stop-color="#0B234A"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1="0.5" y1="0.5" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="480" height="270" fill="url(#bg)"/>
+
+  <!-- Tactical Naval Radar Grid Background -->
+  <g stroke="#398BFF" stroke-opacity="0.16" stroke-width="1">
+    <line x1="0" y1="54" x2="480" y2="54"/><line x1="0" y1="108" x2="480" y2="108"/>
+    <line x1="0" y1="162" x2="480" y2="162"/><line x1="0" y1="216" x2="480" y2="216"/>
+    <line x1="96" y1="0" x2="96" y2="270"/><line x1="192" y1="0" x2="192" y2="270"/>
+    <line x1="288" y1="0" x2="288" y2="270"/><line x1="384" y1="0" x2="384" y2="270"/>
+  </g>
+
+  <!-- Central Naval Sonar Scope -->
+  <g transform="translate(240, 135)">
+    <circle r="102" fill="#071836" stroke="#398BFF" stroke-opacity="0.5" stroke-width="2"/>
+    <circle r="68" fill="none" stroke="#398BFF" stroke-opacity="0.35" stroke-width="1.5"/>
+    <circle r="34" fill="none" stroke="#398BFF" stroke-opacity="0.35" stroke-width="1.5"/>
+    <line x1="-102" y1="0" x2="102" y2="0" stroke="#398BFF" stroke-opacity="0.3" stroke-width="1"/>
+    <line x1="0" y1="-102" x2="0" y2="102" stroke="#398BFF" stroke-opacity="0.3" stroke-width="1"/>
+
+    <!-- Radar Sweep Wedge -->
+    <path d="M 0 0 L 72 -72 A 102 102 0 0 1 102 0 Z" fill="url(#sweep)"/>
+    <line x1="0" y1="0" x2="72" y2="-72" stroke="#00E5FF" stroke-width="2" filter="url(#glow)"/>
+
+    <!-- Stealth Battleship Hull Silhouette -->
+    <g transform="translate(-52, 22) rotate(-14)">
+      <path d="M -38 0 L 38 0 L 26 14 L -30 14 Z" fill="#1C4B8E" stroke="#A9D1FF" stroke-width="2"/>
+      <rect x="-12" y="-10" width="22" height="10" rx="2" fill="#398BFF"/>
+    </g>
+
+    <!-- Target Crosshair Salvo Ping -->
+    <g transform="translate(42, -32)" filter="url(#glow)">
+      <circle r="12" fill="none" stroke="#FF4E78" stroke-width="2"/>
+      <circle r="4" fill="#FF4E78"/>
+      <line x1="-18" y1="0" x2="18" y2="0" stroke="#FF4E78" stroke-width="1.5"/>
+      <line x1="0" y1="-18" x2="0" y2="18" stroke="#FF4E78" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>

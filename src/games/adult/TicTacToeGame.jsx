@@ -1,17 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { GameShell } from '../../components/games/GameShell';
 import { playSound } from '../../utils/soundEffects';
 import { usePlayer } from '../../hooks/usePlayer';
-import { 
-  createRoom, 
-  joinRoom, 
-  subscribeToRoom, 
-  updateGameState, 
-  requestRematch, 
-  leaveRoom 
-} from '../../services/firebase/multiplayerService';
-import { PlayerAvatar } from '../../components/common/PlayerAvatar';
-import { Users, Copy, Check, Sparkles, RotateCcw, AlertTriangle } from 'lucide-react';
+import { useMultiplayerRoom } from '../../hooks/useMultiplayerRoom';
+import { MultiplayerRoomBar } from '../../components/games/MultiplayerRoomBar';
+import { updateGameState, requestRematch } from '../../services/firebase/multiplayerService';
+import { RotateCcw } from 'lucide-react';
 
 const WINNING_COMBOS = [
   [0, 1, 2],
@@ -32,35 +26,47 @@ export const TicTacToeGame = ({ initialRoomCode }) => {
   const [winningLine, setWinningLine] = useState(null);
   const [isDraw, setIsDraw] = useState(false);
 
-  // Online Multiplayer State
-  const [roomCode, setRoomCode] = useState(initialRoomCode || null);
-  const [roomData, setRoomData] = useState(null);
-  const [myRole, setMyRole] = useState('local'); // 'host' | 'guest' | 'local'
-  const [inputCode, setInputCode] = useState('');
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [onlineError, setOnlineError] = useState('');
+  const handleRoomUpdate = useCallback((data) => {
+    if (data?.gameState) {
+      setBoard(data.gameState.board || Array(9).fill(null));
+      setCurrentTurn(data.gameState.currentTurn || 'X');
+      setWinner(data.gameState.winner || null);
+      setWinningLine(data.gameState.winningLine || null);
+      setIsDraw(Boolean(data.gameState.isDraw));
+    }
+  }, []);
 
-  // Subscribe to room updates if in online room
-  useEffect(() => {
-    if (!roomCode) return;
+  const handleExitedReset = useCallback(() => {
+    setBoard(Array(9).fill(null));
+    setCurrentTurn('X');
+    setWinner(null);
+    setWinningLine(null);
+    setIsDraw(false);
+  }, []);
 
-    const unsubscribe = subscribeToRoom(roomCode, (data) => {
-      if (!data) return;
-      setRoomData(data);
-
-      if (data.gameState) {
-        setBoard(data.gameState.board || Array(9).fill(null));
-        setCurrentTurn(data.gameState.currentTurn || 'X');
-        setWinner(data.gameState.winner || null);
-        setWinningLine(data.gameState.winningLine || null);
-        setIsDraw(data.gameState.isDraw || false);
-      }
-    });
-
-    return () => {
-      if (unsubscribe) unsubscribe();
-    };
-  }, [roomCode]);
+  const {
+    roomCode,
+    roomData,
+    myRole,
+    inputCode,
+    setInputCode,
+    isConnecting,
+    onlineError,
+    copiedCode,
+    copiedLink,
+    isGuestReady,
+    handleCreateOnlineRoom,
+    handleJoinOnlineRoom,
+    handleExitRoom,
+    handleCopyCode,
+    handleCopyInviteLink,
+  } = useMultiplayerRoom({
+    gameId: 'tic-tac-toe',
+    initialRoomCode,
+    activeProfile,
+    onRoomUpdate: handleRoomUpdate,
+    onExitedRoom: handleExitedReset,
+  });
 
   const checkWinner = (squares) => {
     for (let combo of WINNING_COMBOS) {
@@ -79,7 +85,7 @@ export const TicTacToeGame = ({ initialRoomCode }) => {
     // In online mode, verify it's our turn and player's assigned symbol
     if (myRole === 'host' && currentTurn !== 'X') return;
     if (myRole === 'guest' && currentTurn !== 'O') return;
-    if (roomCode && roomData && (!roomData.guest || !roomData.guest.connected)) return;
+    if (roomCode && !isGuestReady) return;
 
     const symbol = myRole === 'guest' ? 'O' : (myRole === 'host' ? 'X' : currentTurn);
     const nextBoard = [...board];
@@ -115,40 +121,6 @@ export const TicTacToeGame = ({ initialRoomCode }) => {
     }
   };
 
-  const handleCreateOnlineRoom = async () => {
-    try {
-      setOnlineError('');
-      const newRoom = await createRoom('tic-tac-toe', activeProfile, {
-        board: Array(9).fill(null),
-        currentTurn: 'X',
-        winner: null,
-        winningLine: null,
-        isDraw: false,
-      });
-      setRoomCode(newRoom.roomCode);
-      setMyRole('host');
-      setRoomData(newRoom);
-      playSound('success');
-    } catch (err) {
-      setOnlineError(err.message);
-    }
-  };
-
-  const handleJoinOnlineRoom = async (e) => {
-    e.preventDefault();
-    if (!inputCode.trim()) return;
-    try {
-      setOnlineError('');
-      const joined = await joinRoom(inputCode, activeProfile);
-      setRoomCode(joined.roomCode);
-      setMyRole(joined.host.profileId === activeProfile.id ? 'host' : 'guest');
-      setRoomData(joined);
-      playSound('success');
-    } catch (err) {
-      setOnlineError(err.message);
-    }
-  };
-
   const handleRematch = async () => {
     if (roomCode) {
       const resetState = {
@@ -170,17 +142,8 @@ export const TicTacToeGame = ({ initialRoomCode }) => {
     }
   };
 
-  const handleCopyCode = () => {
-    if (roomCode) {
-      navigator.clipboard.writeText(roomCode);
-      setCopiedCode(true);
-      setTimeout(() => setCopiedCode(false), 2000);
-      playSound('pop');
-    }
-  };
-
-  const isMyTurn = myRole === 'local' 
-    ? true 
+  const isMyTurn = myRole === 'local'
+    ? true
     : (myRole === 'host' && currentTurn === 'X') || (myRole === 'guest' && currentTurn === 'O');
 
   return (
@@ -193,6 +156,8 @@ export const TicTacToeGame = ({ initialRoomCode }) => {
           ? `Winner: ${winner} 🎉`
           : isDraw
           ? "It's a Draw! 🤝"
+          : roomCode && !isGuestReady
+          ? 'Waiting for Player 2...'
           : isMyTurn
           ? `Your Turn (${myRole === 'guest' ? 'O' : 'X'})`
           : 'Waiting for Opponent...'
@@ -200,118 +165,33 @@ export const TicTacToeGame = ({ initialRoomCode }) => {
       onRestart={handleRematch}
     >
       <div className="d-flex flex-column align-items-center gap-4 w-100" style={{ maxWidth: '480px' }}>
-        {/* Room Header & Opponent Info (if online) */}
-        {roomCode ? (
-          <div className="w-100 p-3 midnight-card border border-primary border-opacity-25 rounded-4">
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <div className="d-flex align-items-center gap-2">
-                <span className="midnight-badge-multi">Room Code:</span>
-                <span className="fs-5 fw-bold text-white tracking-widest">{roomCode}</span>
-                <button
-                  onClick={handleCopyCode}
-                  className="btn btn-sm btn-midnight-secondary p-1"
-                  title="Copy Code"
-                >
-                  {copiedCode ? <Check size={14} color="#00E5FF" /> : <Copy size={14} />}
-                </button>
-              </div>
-
-              <button
-                onClick={() => {
-                  leaveRoom(roomCode, myRole);
-                  setRoomCode(null);
-                  setMyRole('local');
-                  setRoomData(null);
-                }}
-                className="btn btn-sm btn-outline-secondary py-0 px-2"
-              >
-                Exit Room
-              </button>
-            </div>
-
-            {/* Players Status Row */}
-            <div className="d-flex justify-content-around align-items-center pt-2 border-top border-secondary border-opacity-25">
-              {/* Host */}
-              <div className="d-flex align-items-center gap-2">
-                <PlayerAvatar
-                  avatar={roomData?.host?.avatar || 'Crown'}
-                  color={roomData?.host?.color || '#398BFF'}
-                  size={36}
-                />
-                <div>
-                  <span className="small fw-bold text-white d-block">{roomData?.host?.nickname || 'Host'} (X)</span>
-                  <span className="badge bg-primary" style={{ fontSize: '0.65rem' }}>
-                    {myRole === 'host' ? 'You' : 'Opponent'}
-                  </span>
-                </div>
-              </div>
-
-              <span className="fw-bold text-secondary">VS</span>
-
-              {/* Guest */}
-              <div className="d-flex align-items-center gap-2">
-                {roomData?.guest ? (
-                  <>
-                    <PlayerAvatar
-                      avatar={roomData.guest.avatar || 'Sparkles'}
-                      color={roomData.guest.color || '#F7C5D9'}
-                      size={36}
-                    />
-                    <div>
-                      <span className="small fw-bold text-white d-block">{roomData.guest.nickname} (O)</span>
-                      <span className="badge bg-info text-dark" style={{ fontSize: '0.65rem' }}>
-                        {myRole === 'guest' ? 'You' : 'Opponent'}
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-center py-1 px-3 rounded-pill" style={{ backgroundColor: 'rgba(255,193,7,0.15)', border: '1px dashed #FFC107' }}>
-                    <span className="small text-warning">Waiting for Player 2...</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        ) : (
-          /* Online Matchmaking Action Box */
-          <div className="w-100 p-3 midnight-card rounded-4 border border-primary border-opacity-25">
-            <div className="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
-              <button
-                onClick={handleCreateOnlineRoom}
-                className="btn-midnight-primary py-2 px-3 w-100 w-sm-auto"
-              >
-                <Users size={16} />
-                <span>Host Online Room</span>
-              </button>
-
-              <form onSubmit={handleJoinOnlineRoom} className="d-flex gap-2 w-100 w-sm-auto">
-                <input
-                  type="text"
-                  placeholder="Enter 6-char code"
-                  maxLength={6}
-                  value={inputCode}
-                  onChange={(e) => setInputCode(e.target.value.toUpperCase())}
-                  className="form-control form-control-sm text-center fw-bold text-uppercase"
-                  style={{
-                    backgroundColor: 'rgba(7, 21, 47, 0.8)',
-                    borderColor: 'rgba(57, 139, 255, 0.3)',
-                    color: '#FFF',
-                  }}
-                />
-                <button type="submit" className="btn btn-sm btn-midnight-secondary px-3">
-                  Join
-                </button>
-              </form>
-            </div>
-
-            {onlineError && (
-              <div className="text-danger small mt-2 d-flex align-items-center gap-1">
-                <AlertTriangle size={14} />
-                <span>{onlineError}</span>
-              </div>
-            )}
-          </div>
-        )}
+        <MultiplayerRoomBar
+          roomCode={roomCode}
+          roomData={roomData}
+          myRole={myRole}
+          inputCode={inputCode}
+          setInputCode={setInputCode}
+          isConnecting={isConnecting}
+          onlineError={onlineError}
+          copiedCode={copiedCode}
+          copiedLink={copiedLink}
+          onCreateRoom={() =>
+            handleCreateOnlineRoom({
+              board: Array(9).fill(null),
+              currentTurn: 'X',
+              winner: null,
+              winningLine: null,
+              isDraw: false,
+            })
+          }
+          onJoinRoom={handleJoinOnlineRoom}
+          onExitRoom={handleExitRoom}
+          onCopyCode={handleCopyCode}
+          onCopyInviteLink={handleCopyInviteLink}
+          hostLabel="X"
+          guestLabel="O"
+          hostButtonText="Host Online Room"
+        />
 
         {/* 3x3 Board */}
         <div

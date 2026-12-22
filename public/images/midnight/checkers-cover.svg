@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#051126"/>
+      <stop offset="100%" stop-color="#102956"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="480" height="270" fill="url(#bg)"/>
+
+  <!-- Tilted Isometric Board Surface -->
+  <g transform="translate(108, 36)">
+    <rect width="264" height="198" rx="18" fill="#0A1A38" stroke="#398BFF" stroke-opacity="0.55" stroke-width="2.5"/>
+    <!-- Checkerboard Tiles -->
+    <g fill="#16356B" opacity="0.8">
+      <rect x="24" y="20" width="54" height="39" rx="4"/>
+      <rect x="132" y="20" width="54" height="39" rx="4"/>
+      <rect x="78" y="59" width="54" height="39" rx="4"/>
+      <rect x="186" y="59" width="54" height="39" rx="4"/>
+      <rect x="24" y="98" width="54" height="39" rx="4"/>
+      <rect x="132" y="98" width="54" height="39" rx="4"/>
+      <rect x="78" y="137" width="54" height="39" rx="4"/>
+      <rect x="186" y="137" width="54" height="39" rx="4"/>
+    </g>
+
+    <!-- Jump Trajectory Arc -->
+    <path d="M 51 116 Q 105 40 159 38" fill="none" stroke="#00E5FF" stroke-width="3" stroke-dasharray="6 4" filter="url(#glow)"/>
+
+    <!-- Captured Coral Piece in Middle -->
+    <g transform="translate(105, 78)">
+      <ellipse cx="0" cy="6" rx="20" ry="12" fill="#9E2A58"/>
+      <ellipse cx="0" cy="0" rx="20" ry="12" fill="#FF4E78" stroke="#FFD6E0" stroke-width="2"/>
+      <ellipse cx="0" cy="0" rx="13" ry="7" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.5"/>
+    </g>
+
+    <!-- Opponent Piece -->
+    <g transform="translate(213, 78)">
+      <ellipse cx="0" cy="6" rx="20" ry="12" fill="#9E2A58"/>
+      <ellipse cx="0" cy="0" rx="20" ry="12" fill="#FF4E78" stroke="#FFD6E0" stroke-width="2"/>
+    </g>
+
+    <!-- Crowned Electric Blue King Checker -->
+    <g transform="translate(159, 36)" filter="url(#glow)">
+      <ellipse cx="0" cy="10" rx="21" ry="12" fill="#0F478A"/>
+      <ellipse cx="0" cy="4" rx="21" ry="12" fill="#1E73D8" stroke="#00E5FF" stroke-width="2"/>
+      <ellipse cx="0" cy="-2" rx="21" ry="12" fill="#00E5FF" stroke="#FFFFFF" stroke-width="2"/>
+      <!-- Crown Mark -->
+      <polygon points="-8,-2 -5,-8 0,-3 5,-8 8,-2" fill="#FFFFFF"/>
+    </g>
+
+    <!-- Second Blue Checker -->
+    <g transform="translate(105, 156)">
+      <ellipse cx="0" cy="6" rx="20" ry="12" fill="#0F478A"/>
+      <ellipse cx="0" cy="0" rx="20" ry="12" fill="#398BFF" stroke="#A9D1FF" stroke-width="2"/>
+    </g>
+  </g>
+</svg>

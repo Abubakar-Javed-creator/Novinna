@@ -11,21 +11,26 @@ export const GameCard = ({
   ageGroup, // for kids games e.g. "Age 4+" or "Age 6+"
   theme = 'midnight', // 'midnight' | 'kids'
   icon: IconComponent = Sparkles,
+  coverImage,
+  appIcon,
   onPlay,
 }) => {
   const { activeProfile, toggleFavorite } = usePlayer();
   const isFavorite = activeProfile?.favorites?.includes(id);
   const isMidnight = theme === 'midnight';
+  const hasVisuals = Boolean(coverImage || appIcon);
 
   return (
     <div
-      className={`h-100 d-flex flex-column p-4 position-relative ${
+      className={`h-100 d-flex flex-column position-relative ${
+        hasVisuals ? 'p-3 p-sm-4' : 'p-4'
+      } ${
         isMidnight ? 'midnight-card' : 'kids-card'
       }`}
     >
       {/* Top Bar: Badges & Favorite */}
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex align-items-center gap-2 flex-wrap">
           {isMidnight ? (
             mode === 'multiplayer' ? (
               <span className="midnight-badge-multi">
@@ -74,35 +79,66 @@ export const GameCard = ({
         </button>
       </div>
 
-      {/* Game Icon & Title */}
-      <div className="d-flex align-items-center gap-3 mb-2">
+      {/* Play Store-Style Game Cover Photo */}
+      {coverImage && (
         <div
-          className={`d-flex align-items-center justify-content-center p-3 ${
-            isMidnight ? 'rounded-3' : 'rounded-circle'
-          }`}
-          style={{
-            backgroundColor: isMidnight ? 'rgba(57, 139, 255, 0.12)' : '#F7C5D9',
-            border: isMidnight ? '1px solid rgba(57, 139, 255, 0.3)' : '2px solid #FFFFFF',
-            boxShadow: isMidnight ? '0 0 15px rgba(57, 139, 255, 0.15)' : 'none',
+          className={`${isMidnight ? 'midnight-card-cover' : 'kids-card-cover'} mb-3`}
+          role="button"
+          tabIndex={0}
+          onClick={() => (onPlay ? onPlay(id) : undefined)}
+          onKeyDown={(e) => {
+            if ((e.key === 'Enter' || e.key === ' ') && onPlay) {
+              e.preventDefault();
+              onPlay(id);
+            }
           }}
+          style={{ cursor: onPlay ? 'pointer' : 'default' }}
+          aria-label={`Open ${title}`}
         >
-          <IconComponent
-            size={28}
-            color={isMidnight ? '#398BFF' : '#A45D7D'}
+          <img
+            src={coverImage}
+            alt={`${title} game preview`}
+            className={isMidnight ? 'midnight-card-cover-img' : 'kids-card-cover-img'}
+            loading="lazy"
           />
         </div>
-        <div>
+      )}
+
+      {/* Game Icon & Title */}
+      <div className="d-flex align-items-center gap-3 mb-2">
+        {appIcon ? (
+          <div className={isMidnight ? 'midnight-app-icon' : 'kids-app-icon'}>
+            <img src={appIcon} alt={`${title} icon`} loading="lazy" />
+          </div>
+        ) : (
+          <div
+            className={`d-flex align-items-center justify-content-center p-3 ${
+              isMidnight ? 'rounded-3' : 'rounded-circle'
+            }`}
+            style={{
+              backgroundColor: isMidnight ? 'rgba(57, 139, 255, 0.12)' : '#F7C5D9',
+              border: isMidnight ? '1px solid rgba(57, 139, 255, 0.3)' : '2px solid #FFFFFF',
+              boxShadow: isMidnight ? '0 0 15px rgba(57, 139, 255, 0.15)' : 'none',
+            }}
+          >
+            <IconComponent
+              size={28}
+              color={isMidnight ? '#398BFF' : '#A45D7D'}
+            />
+          </div>
+        )}
+        <div className="min-w-0">
           <h5 className={`fw-bold mb-0 ${isMidnight ? 'text-white' : ''}`} style={{ color: isMidnight ? '#FFF' : '#4A293E' }}>
             {title}
           </h5>
           <span
-            className="small"
+            className="small d-inline-flex align-items-center gap-1"
             style={{
               color: isMidnight ? '#9EB5D6' : '#7F586F',
               fontSize: '0.8rem',
             }}
           >
-            {isMidnight ? 'Private Room Ready' : 'Fun & Easy'}
+            {isMidnight ? 'Private Room Ready' : 'Fun & Easy • Safe Play'}
           </span>
         </div>
       </div>

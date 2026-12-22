@@ -1,16 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { GameShell } from '../../components/games/GameShell';
 import { playSound } from '../../utils/soundEffects';
 import { usePlayer } from '../../hooks/usePlayer';
-import { 
-  createRoom, 
-  joinRoom, 
-  subscribeToRoom, 
-  updateGameState, 
-  requestRematch, 
-  leaveRoom 
-} from '../../services/firebase/multiplayerService';
-import { Users, RotateCcw } from 'lucide-react';
+import { useMultiplayerRoom } from '../../hooks/useMultiplayerRoom';
+import { MultiplayerRoomBar } from '../../components/games/MultiplayerRoomBar';
+import { updateGameState, requestRematch } from '../../services/firebase/multiplayerService';
+import { RotateCcw } from 'lucide-react';
 
 // Standard starting board (Uppercase = White, Lowercase = Black)
 // r: Rook, n: Knight, b: Bishop, q: Queen, k: King, p: Pawn
@@ -40,27 +35,51 @@ export const ChessGame = ({ initialRoomCode }) => {
   const [capturedBlack, setCapturedBlack] = useState([]);
   const [winner, setWinner] = useState(null);
 
-  // Online Room State
-  const [roomCode, setRoomCode] = useState(initialRoomCode || null);
-  const [roomData, setRoomData] = useState(null);
-  const [myRole, setMyRole] = useState('local'); // 'host' (white) | 'guest' (black) | 'local'
-  const [inputCode, setInputCode] = useState('');
+  const handleRoomUpdate = useCallback((data) => {
+    if (data?.gameState) {
+      setBoard(data.gameState.board || INITIAL_CHESS_BOARD.map((r) => [...r]));
+      setTurn(data.gameState.turn || 'white');
+      setWinner(data.gameState.winner || null);
+      setCapturedWhite(data.gameState.capturedWhite || []);
+      setCapturedBlack(data.gameState.capturedBlack || []);
+      setSelectedSquare(null);
+      setValidMoves([]);
+    }
+  }, []);
 
-  useEffect(() => {
-    if (!roomCode) return;
-    const unsub = subscribeToRoom(roomCode, (data) => {
-      if (!data) return;
-      setRoomData(data);
-      if (data.gameState) {
-        setBoard(data.gameState.board || INITIAL_CHESS_BOARD);
-        setTurn(data.gameState.turn || 'white');
-        setWinner(data.gameState.winner || null);
-        setCapturedWhite(data.gameState.capturedWhite || []);
-        setCapturedBlack(data.gameState.capturedBlack || []);
-      }
-    });
-    return () => unsub && unsub();
-  }, [roomCode]);
+  const handleExitedReset = useCallback(() => {
+    setBoard(INITIAL_CHESS_BOARD.map((r) => [...r]));
+    setTurn('white');
+    setWinner(null);
+    setCapturedWhite([]);
+    setCapturedBlack([]);
+    setSelectedSquare(null);
+    setValidMoves([]);
+  }, []);
+
+  const {
+    roomCode,
+    roomData,
+    myRole,
+    inputCode,
+    setInputCode,
+    isConnecting,
+    onlineError,
+    copiedCode,
+    copiedLink,
+    isGuestReady,
+    handleCreateOnlineRoom,
+    handleJoinOnlineRoom,
+    handleExitRoom,
+    handleCopyCode,
+    handleCopyInviteLink,
+  } = useMultiplayerRoom({
+    gameId: 'chess',
+    initialRoomCode,
+    activeProfile,
+    onRoomUpdate: handleRoomUpdate,
+    onExitedRoom: handleExitedReset,
+  });
 
   const isWhitePiece = (p) => p && p === p.toUpperCase();
   const isBlackPiece = (p) => p && p === p.toLowerCase();
@@ -145,7 +164,7 @@ export const ChessGame = ({ initialRoomCode }) => {
     // Online turn authorization check
     if (myRole === 'host' && turn !== 'white') return;
     if (myRole === 'guest' && turn !== 'black') return;
-    if (roomCode && roomData && (!roomData.guest || !roomData.guest.connected)) return;
+    if (roomCode && !isGuestReady) return;
 
     const clickedPiece = board[r][c];
 
@@ -226,30 +245,6 @@ export const ChessGame = ({ initialRoomCode }) => {
     setValidMoves([]);
   };
 
-  const handleCreateRoom = async () => {
-    const newRoom = await createRoom('chess', activeProfile, {
-      board: INITIAL_CHESS_BOARD,
-      turn: 'white',
-      winner: null,
-      capturedWhite: [],
-      capturedBlack: [],
-    });
-    setRoomCode(newRoom.roomCode);
-    setMyRole('host');
-    setRoomData(newRoom);
-    playSound('success');
-  };
-
-  const handleJoinRoom = async (e) => {
-    e.preventDefault();
-    if (!inputCode.trim()) return;
-    const joined = await joinRoom(inputCode, activeProfile);
-    setRoomCode(joined.roomCode);
-    setMyRole(joined.host.profileId === activeProfile.id ? 'host' : 'guest');
-    setRoomData(joined);
-    playSound('success');
-  };
-
   const handleRematch = async () => {
     const fresh = INITIAL_CHESS_BOARD.map((r) => [...r]);
     if (roomCode) {
@@ -270,8 +265,8 @@ export const ChessGame = ({ initialRoomCode }) => {
     playSound('click');
   };
 
-  const isMyTurn = myRole === 'local' 
-    ? true 
+  const isMyTurn = myRole === 'local'
+    ? true
     : (myRole === 'host' && turn === 'white') || (myRole === 'guest' && turn === 'black');
 
   return (
@@ -282,6 +277,8 @@ export const ChessGame = ({ initialRoomCode }) => {
       turnInfo={
         winner
           ? `${winner.toUpperCase()} Wins by Checkmate! 🏆`
+          : roomCode && !isGuestReady
+          ? 'Waiting for Player 2...'
           : isMyTurn
           ? `Your Move (${turn.toUpperCase()})`
           : 'Waiting for Opponent...'
@@ -289,42 +286,33 @@ export const ChessGame = ({ initialRoomCode }) => {
       onRestart={handleRematch}
     >
       <div className="d-flex flex-column align-items-center gap-3 w-100" style={{ maxWidth: '520px' }}>
-        {/* Matchmaking Bar */}
-        {!roomCode ? (
-          <div className="w-100 p-3 midnight-card rounded-4 border border-primary border-opacity-25 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-            <button onClick={handleCreateRoom} className="btn-midnight-primary py-2 px-3">
-              <Users size={16} /> Host Online Match
-            </button>
-            <form onSubmit={handleJoinRoom} className="d-flex gap-2">
-              <input
-                type="text"
-                placeholder="6-char code"
-                maxLength={6}
-                value={inputCode}
-                onChange={(e) => setInputCode(e.target.value.toUpperCase())}
-                className="form-control form-control-sm text-center fw-bold text-uppercase"
-                style={{ backgroundColor: 'rgba(7, 21, 47, 0.8)', color: '#FFF' }}
-              />
-              <button type="submit" className="btn btn-sm btn-midnight-secondary px-3">
-                Join
-              </button>
-            </form>
-          </div>
-        ) : (
-          <div className="w-100 p-2 midnight-card rounded-3 d-flex justify-content-between align-items-center">
-            <span className="small text-white">Room: <strong>{roomCode}</strong> (You play {myRole === 'host' ? 'White' : 'Black'})</span>
-            <button
-              onClick={() => {
-                leaveRoom(roomCode, myRole);
-                setRoomCode(null);
-                setMyRole('local');
-              }}
-              className="btn btn-sm btn-outline-danger py-0 px-2"
-            >
-              Exit Room
-            </button>
-          </div>
-        )}
+        <MultiplayerRoomBar
+          roomCode={roomCode}
+          roomData={roomData}
+          myRole={myRole}
+          inputCode={inputCode}
+          setInputCode={setInputCode}
+          isConnecting={isConnecting}
+          onlineError={onlineError}
+          copiedCode={copiedCode}
+          copiedLink={copiedLink}
+          onCreateRoom={() =>
+            handleCreateOnlineRoom({
+              board: INITIAL_CHESS_BOARD.map((r) => [...r]),
+              turn: 'white',
+              winner: null,
+              capturedWhite: [],
+              capturedBlack: [],
+            })
+          }
+          onJoinRoom={handleJoinOnlineRoom}
+          onExitRoom={handleExitRoom}
+          onCopyCode={handleCopyCode}
+          onCopyInviteLink={handleCopyInviteLink}
+          hostLabel="White"
+          guestLabel="Black"
+          hostButtonText="Host Online Match"
+        />
 
         {/* 8x8 Board */}
         <div
