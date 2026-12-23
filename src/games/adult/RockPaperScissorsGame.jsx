@@ -74,12 +74,34 @@ export const RockPaperScissorsGame = ({ initialRoomCode }) => {
           : null
       );
       setIsRevealing(false);
+    } else if (gs.choices?.host && gs.choices?.guest && role === 'host') {
+      // Auto-resolve simultaneous moves cleanly on Host
+      const outcomeHost = determineOutcome(gs.choices.host, gs.choices.guest);
+      const nextScores = { ...(gs.scores || { player: 0, opponent: 0 }) };
+      if (outcomeHost === 'win') nextScores.player += 1;
+      else if (outcomeHost === 'lose') nextScores.opponent += 1;
+
+      const nextWinner =
+        nextScores.player >= targetRounds
+          ? 'host'
+          : nextScores.opponent >= targetRounds
+          ? 'guest'
+          : null;
+
+      updateGameState(data.roomCode, {
+        choices: gs.choices,
+        revealed: true,
+        roundResult: outcomeHost,
+        scores: nextScores,
+        currentRound: (gs.currentRound || 1) + 1,
+        matchWinner: nextWinner,
+      });
     } else if (!gs.choices?.[role]) {
       setPlayerChoice(null);
       setOpponentChoice(null);
       setRoundResult(null);
     }
-  }, []);
+  }, [targetRounds]);
 
   const handleExitedReset = useCallback(() => {
     setPlayMode('bot');

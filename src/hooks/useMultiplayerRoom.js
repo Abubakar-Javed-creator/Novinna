@@ -117,6 +117,9 @@ export const useMultiplayerRoom = ({
         setMyRole('host');
         setRoomData(newRoom);
         setRoomCode(newRoom.roomCode);
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', `${window.location.pathname}?room=${newRoom.roomCode}`);
+        }
         onJoinedRoomRef.current?.(newRoom, 'host');
         onRoomUpdateRef.current?.(newRoom);
         playSound('success');
@@ -158,6 +161,9 @@ export const useMultiplayerRoom = ({
         setRoomData(joined);
         setRoomCode(joined.roomCode);
         setInputCode('');
+        if (typeof window !== 'undefined') {
+          window.history.replaceState(null, '', `${window.location.pathname}?room=${joined.roomCode}`);
+        }
         onJoinedRoomRef.current?.(joined, resolvedRole);
         onRoomUpdateRef.current?.(joined);
         playSound('success');
@@ -179,6 +185,9 @@ export const useMultiplayerRoom = ({
     setRoomData(null);
     setMyRole(defaultLocalRole);
     setOnlineError('');
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
     if (activeCode) {
       await leaveRoom(activeCode, role).catch(() => {});
     }
